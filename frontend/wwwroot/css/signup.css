@@ -1,21 +1,29 @@
-/* Beautiful FocusNest SignUp Design - Completely Isolated from Global CSS */
+/* ===== SIGNUP COMPONENT STYLES ===== */
+/* Beautiful FocusNest SignUp Design - Completely Isolated */
+
+/* Prevent scrolling on SignUp page */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Main Container */
 .auth-container {
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  min-height: 100vh !important;
-  background: linear-gradient(
-    135deg,
-    #667eea 0%,
-    #764ba2 50%,
-    #f093fb 100%
-  ) !important;
-  padding: 20px !important;
-  position: relative !important;
-  overflow: hidden !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .auth-container::before {
@@ -30,153 +38,22 @@
   pointer-events: none;
 }
 
-/* Complete CSS Reset for SignUp Page */
-.auth-container *,
-.auth-container *::before,
-.auth-container *::after {
-  box-sizing: border-box !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-/* Override global content styles for SignUp page */
-.auth-container .auth-card {
-  background: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(30px) !important;
-  border-radius: 24px !important;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15) !important;
-  padding: 3rem !important;
-  width: 100% !important;
-  max-width: 380px !important;
-  text-align: center !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  position: relative !important;
-  overflow: hidden !important;
-  animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  margin: 0 auto !important;
-  flex-shrink: 0 !important;
-}
-
-/* Ensure form elements don't exceed container width */
-.auth-container .auth-card form {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-}
-
-.auth-container .auth-card .form-group {
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-bottom: 1.5rem !important;
-  text-align: left !important;
-  position: relative !important;
-  z-index: 2 !important;
-}
-
-.auth-container .auth-card .form-control {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-  padding: 1rem 1.25rem !important;
-  border: 2px solid rgba(226, 232, 240, 0.8) !important;
-  border-radius: 16px !important;
-  font-size: 1rem !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  color: #2d3748 !important;
-  font-weight: 500 !important;
-  position: relative !important;
-  margin: 0 !important;
-}
-
-/* Override any global button styles */
-.auth-container .auth-card .btn {
-  padding: 1rem 2rem !important;
-  border: none !important;
-  border-radius: 16px !important;
-  font-size: 1.1rem !important;
-  font-weight: 600 !important;
-  cursor: pointer !important;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  text-decoration: none !important;
-  display: inline-block !important;
-  position: relative !important;
-  overflow: hidden !important;
-  letter-spacing: 0.025em !important;
-  min-height: 56px !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  margin-top: 1rem !important;
-  background: linear-gradient(135deg, #667eea, #764ba2) !important;
-  color: white !important;
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3) !important;
-}
-
-/* Override global label styles */
-.auth-container .auth-card .form-label {
-  display: block !important;
-  margin-bottom: 0.75rem !important;
-  font-weight: 600 !important;
-  color: #2d3748 !important;
-  font-size: 0.95rem !important;
-  letter-spacing: -0.025em !important;
-  text-align: left !important;
-}
-
-/* Override global validation message styles */
-.auth-container .auth-card .validation-message {
-  color: #e53e3e !important;
-  font-size: 0.85rem !important;
-  margin-top: 0.5rem !important;
-  text-align: left !important;
-  font-weight: 500 !important;
-  padding: 0.5rem 0.75rem !important;
-  background: rgba(229, 62, 62, 0.1) !important;
-  border-radius: 8px !important;
-  border-left: 3px solid #e53e3e !important;
-  display: block !important;
-}
-
-/* Override global alert styles */
-.auth-container .auth-card .alert {
-  padding: 1rem 1.25rem !important;
-  border-radius: 16px !important;
-  margin-bottom: 1.5rem !important;
-  font-size: 0.95rem !important;
-  font-weight: 500 !important;
-  border: none !important;
-  position: relative !important;
-  overflow: hidden !important;
-  animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  display: block !important;
-}
-
-.auth-container .auth-card .alert-success {
-  background: linear-gradient(135deg, #48bb78, #38a169) !important;
-  color: white !important;
-  box-shadow: 0 8px 25px rgba(72, 187, 120, 0.3) !important;
-}
-
-.auth-container .auth-card .alert-danger {
-  background: linear-gradient(135deg, #f56565, #e53e3e) !important;
-  color: white !important;
-  box-shadow: 0 8px 25px rgba(245, 101, 101, 0.3) !important;
-}
-
+/* Auth Card */
 .auth-card {
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(30px);
   border-radius: 24px;
   box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15);
-  padding: 3rem;
+  padding: 2.5rem;
   width: 100%;
-  max-width: 380px;
+  max-width: 600px;
   text-align: center;
   border: 1px solid rgba(255, 255, 255, 0.3);
   position: relative;
   overflow: hidden;
   animation: slideUp 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  margin: 20px auto;
+  flex-shrink: 0;
 }
 
 .auth-card::before {
@@ -202,49 +79,29 @@
   border-radius: 24px;
 }
 
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
+/* Auth Header */
 .auth-header {
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
   position: relative;
   z-index: 2;
 }
 
 .logo-container {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   position: relative;
 }
 
 .logo-icon {
-  font-size: 4rem;
+  font-size: 3.5rem;
   display: block;
-  margin-bottom: 1rem;
+  margin-bottom: 0.75rem;
   filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
   animation: float 3s ease-in-out infinite;
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
 .logo-text {
   color: #1a202c;
-  font-size: 2.75rem;
+  font-size: 2.5rem;
   font-weight: 900;
   margin: 0;
   background: linear-gradient(135deg, #667eea, #764ba2);
@@ -257,24 +114,24 @@
 
 .auth-title {
   color: #2d3748;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 700;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   margin-top: 0;
   letter-spacing: -0.025em;
 }
 
 .auth-subtitle {
   color: #718096;
-  font-size: 1.1rem;
+  font-size: 1rem;
   margin: 0;
   font-weight: 400;
   line-height: 1.5;
 }
 
-/* Beautiful Form Styling */
+/* Form Styling */
 .form-group {
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   text-align: left;
   position: relative;
   z-index: 2;
@@ -282,10 +139,10 @@
 
 .form-label {
   display: block;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
   font-weight: 600;
   color: #2d3748;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   letter-spacing: -0.025em;
 }
 
@@ -296,10 +153,10 @@
 
 .form-control {
   width: 100%;
-  padding: 1rem 1.25rem;
+  padding: 0.75rem 1rem;
   border: 2px solid rgba(226, 232, 240, 0.8);
-  border-radius: 16px;
-  font-size: 1rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   box-sizing: border-box;
   background: rgba(255, 255, 255, 0.9);
@@ -321,12 +178,12 @@
   font-weight: 400;
 }
 
-/* Enhanced Button Design */
+/* Button Styling */
 .btn {
-  padding: 1rem 2rem;
+  padding: 0.875rem 1.75rem;
   border: none;
-  border-radius: 16px;
-  font-size: 1.1rem;
+  border-radius: 12px;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -335,7 +192,7 @@
   position: relative;
   overflow: hidden;
   letter-spacing: 0.025em;
-  min-height: 56px;
+  min-height: 48px;
 }
 
 .btn::before {
@@ -382,7 +239,7 @@
   margin-top: 1rem;
 }
 
-/* Beautiful Loading Spinner */
+/* Loading Spinner */
 .loading-spinner {
   display: inline-block;
   width: 20px;
@@ -394,13 +251,7 @@
   margin-right: 0.75rem;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* Enhanced Alert Design */
+/* Alert Styling */
 .alert {
   padding: 1rem 1.25rem;
   border-radius: 16px;
@@ -411,17 +262,6 @@
   position: relative;
   overflow: hidden;
   animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 .alert-success {
@@ -441,7 +281,7 @@
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
 }
 
-/* Enhanced Validation Messages */
+/* Validation Messages */
 .validation-message {
   color: #e53e3e;
   font-size: 0.85rem;
@@ -452,13 +292,6 @@
   background: rgba(229, 62, 62, 0.1);
   border-radius: 8px;
   border-left: 3px solid #e53e3e;
-}
-
-/* Beautiful Footer Design */
-.auth-footer {
-  margin-top: 2.5rem;
-  position: relative;
-  z-index: 2;
 }
 
 .auth-switch-text {
@@ -506,6 +339,7 @@
   border-radius: 12px;
   background: rgba(113, 128, 150, 0.1);
   border: 1px solid rgba(113, 128, 150, 0.2);
+  margin-top: 1rem;
 }
 
 .back-link:hover {
@@ -520,63 +354,93 @@
   font-size: 1.1rem;
 }
 
+/* Footer Styling */
+.auth-footer {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 2;
+}
+
 /* Responsive Design */
 @media (max-width: 480px) {
   .auth-container {
-    padding: 15px;
+    padding: 30px 15px;
+    height: 100vh;
   }
 
   .auth-card {
-    padding: 2rem 1.5rem;
-    margin: 10px;
+    padding: 1.75rem 1.25rem;
+    margin: 10px auto;
     border-radius: 20px;
     max-width: 320px;
   }
 
   .auth-title {
-    font-size: 1.5rem;
+    font-size: 1.4rem;
   }
 
   .logo-text {
-    font-size: 2.25rem;
+    font-size: 2rem;
   }
 
   .logo-icon {
-    font-size: 3.5rem;
+    font-size: 3rem;
   }
 
   .form-control {
-    padding: 0.875rem 1rem;
+    padding: 0.75rem 0.875rem;
   }
 
   .btn {
-    padding: 0.875rem 1.5rem;
-    font-size: 1rem;
-    min-height: 52px;
+    padding: 0.75rem 1.25rem;
+    font-size: 0.95rem;
+    min-height: 44px;
   }
 }
 
-/* Enhanced Focus States for Accessibility */
+/* Focus States for Accessibility */
 .form-control:focus,
 .btn:focus {
   outline: 2px solid rgba(102, 126, 234, 0.5);
   outline-offset: 3px;
 }
 
-/* Smooth Transitions */
-* {
-  transition: all 0.2s ease;
+/* Animations */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-/* Enhanced Glassmorphism */
-.auth-card {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(40px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
-/* Perfect Shadows */
-.auth-card {
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.15),
-    0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

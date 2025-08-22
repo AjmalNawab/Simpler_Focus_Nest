@@ -8,6 +8,8 @@
     <!-- Hot reload properties for Blazor WebAssembly -->
     <BlazorWebAssemblyEnableLinking>false</BlazorWebAssemblyEnableLinking>
     <BlazorWebAssemblyEnableCompression>false</BlazorWebAssemblyEnableCompression>
+    <!-- Enable CSS isolation for components -->
+    <ScopedCssEnabled>true</ScopedCssEnabled>
   </PropertyGroup>
 
   <ItemGroup>

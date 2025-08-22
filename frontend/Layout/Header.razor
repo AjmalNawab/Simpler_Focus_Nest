@@ -1,13 +1,47 @@
-
+@using FocusNest.Components.Services
+@inject AuthService AuthService
 
 <header class="app-header">
     <div class="header-container">
-        <!-- Centered App Name -->
+        <!-- Left Side - Project Brand -->
         <div class="project-brand">
             <span class="project-icon">☕</span>
             <span class="project-name">FocusNest</span>
         </div>
+        
+        <!-- Right Side - Header Controls -->
+        <div class="header-controls">
+            <!-- Settings Button -->
+            <button class="settings-btn" @onclick="OpenSettings" title="Settings">
+                <span class="settings-icon">⚙️</span>
+            </button>
+            
+            <!-- Theme Toggle Button -->
+            <button class="theme-toggle-btn @(isDarkTheme ? "active" : "")" @onclick="ToggleTheme" title="Toggle Theme">
+                <span class="theme-icon">@(isDarkTheme ? "☀️" : "🌙")</span>
+            </button>
+        </div>
     </div>
 </header>
+
+@code {
+    private bool isDarkTheme = false;
+
+    private void OpenSettings()
+    {
+        // TODO: Implement settings modal or navigation
+        // For now, you can navigate to a settings page or open a modal
+        Console.WriteLine("Settings clicked");
+    }
+
+    private void ToggleTheme()
+    {
+        isDarkTheme = !isDarkTheme;
+        // TODO: Implement actual theme switching logic
+        // You might need to use JS interop to update CSS variables or localStorage
+        Console.WriteLine($"Theme toggled to: {(isDarkTheme ? "Dark" : "Light")}");
+        StateHasChanged();
+    }
+}
 
 
