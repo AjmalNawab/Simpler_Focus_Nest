@@ -1,0 +1,1123 @@
+/* FocusNest Home Page Styles */
+
+/* Page-specific CSS Variables */
+:root {
+  --home-primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --home-secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --home-accent-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --home-success-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  --home-card-bg: rgba(255, 255, 255, 0.25);
+  --home-card-border: rgba(255, 255, 255, 0.4);
+  --home-text-primary: #ffffff;
+  --home-text-secondary: #ffffff;
+  --home-shadow-light: 0 8px 32px rgba(0, 0, 0, 0.2);
+  --home-shadow-heavy: 0 20px 60px rgba(0, 0, 0, 0.3);
+  --home-border-radius: 20px;
+  --home-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Home Page Specific Styles */
+.home-page * {
+  box-sizing: border-box;
+}
+
+.home-page {
+  color: var(--home-text-primary);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  transition: opacity 0.5s ease;
+}
+
+.home-page.loaded {
+  opacity: 1;
+}
+
+/* Home Page Container */
+.home-page {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background-attachment: fixed;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+/* Animated Background - Removed to show global gradient properly */
+
+/* Hero Section */
+.home-page .hero-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+.home-page .hero-content {
+  flex: 1;
+  max-width: 600px;
+  z-index: 2;
+  animation: slideInLeft 1s ease-out;
+}
+
+.home-page .hero-content > * {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+}
+
+.home-page .hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--home-accent-gradient);
+  padding: 0.75rem 1.5rem;
+  border-radius: 50px;
+  margin-bottom: 2rem;
+  animation: fadeInUp 0.8s ease-out 0.2s both;
+  box-shadow: 0 4px 20px rgba(79, 172, 254, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.home-page .hero-badge::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.5s;
+}
+
+.hero-badge:hover::before {
+  left: 100%;
+}
+
+.badge-icon {
+  font-size: 1.2rem;
+  animation: pulse 2s infinite;
+}
+
+.badge-text {
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.home-page .hero-title {
+  font-size: 4rem;
+  font-weight: 800;
+  color: var(--home-text-primary);
+  margin-bottom: 1rem;
+  animation: fadeInUp 0.8s ease-out 0.4s both;
+  position: relative;
+  text-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.home-page .hero-subtitle {
+  font-size: 1.5rem;
+  color: var(--home-text-primary);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+  animation: fadeInUp 0.8s ease-out 0.6s both;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .hero-description {
+  font-size: 1.1rem;
+  color: var(--home-text-primary);
+  margin-bottom: 2.5rem;
+  line-height: 1.7;
+  animation: fadeInUp 0.8s ease-out 0.8s both;
+  text-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .hero-actions {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  animation: fadeInUp 0.8s ease-out 1s both;
+}
+
+.home-page .hero-visual {
+  flex: 1;
+  position: relative;
+  height: 500px;
+  animation: slideInRight 1s ease-out 0.5s both;
+}
+
+.home-page .floating-elements {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.home-page .floating-icon {
+  position: absolute;
+  font-size: 4rem;
+  animation: float 6s ease-in-out infinite;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+  transition: transform 0.3s ease;
+}
+
+.home-page .floating-icon:hover {
+  transform: scale(1.2) rotate(10deg);
+}
+
+.home-page .floating-icon:nth-child(1) {
+  top: 20%;
+  left: 20%;
+  animation-delay: 0s;
+}
+
+.home-page .floating-icon:nth-child(2) {
+  top: 40%;
+  right: 30%;
+  animation-delay: 1.5s;
+}
+
+.home-page .floating-icon:nth-child(3) {
+  bottom: 30%;
+  left: 40%;
+  animation-delay: 3s;
+}
+
+.home-page .floating-icon:nth-child(4) {
+  top: 60%;
+  right: 20%;
+  animation-delay: 4.5s;
+}
+
+.home-page .floating-icon:nth-child(5) {
+  top: 80%;
+  left: 60%;
+  animation-delay: 6s;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(5deg);
+  }
+}
+
+/* Buttons */
+.home-page .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  border-radius: 50px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: var(--home-transition);
+  border: none;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+  transition: left 0.5s;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.home-page .btn-primary {
+  background: var(--home-primary-gradient);
+  color: white;
+  box-shadow: var(--home-shadow-light);
+}
+
+.home-page .btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--home-shadow-heavy);
+}
+
+.home-page .btn-outline {
+  background: transparent;
+  color: var(--home-text-primary);
+  border: 2px solid var(--home-card-border);
+  backdrop-filter: blur(10px);
+}
+
+.home-page .btn-outline:hover {
+  background: var(--home-card-bg);
+  border-color: var(--home-text-primary);
+  transform: translateY(-3px);
+}
+
+.btn-icon {
+  font-size: 1.2rem;
+}
+
+/* Features Section */
+.home-page .features-section {
+  padding: 6rem 2rem;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  border-radius: var(--home-border-radius);
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: visible;
+}
+
+/* Shimmer effect removed for cleaner look */
+
+.home-page .section-title {
+  text-align: center;
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 4rem;
+  color: var(--home-text-primary);
+  position: relative;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.home-page .section-title::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 3px;
+  background: var(--home-text-primary);
+  border-radius: 2px;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.home-page .features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 400px;
+}
+
+.home-page .feature-card {
+  background: #00f2fe !important;
+  border: 3px solid #ffffff !important;
+  border-radius: var(--home-border-radius) !important;
+  padding: 2.5rem !important;
+  text-align: center !important;
+  backdrop-filter: blur(20px) !important;
+  transition: var(--home-transition) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 255, 255, 0.4) !important;
+  margin-bottom: 1rem !important;
+  z-index: 1 !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+.home-page .feature-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* background: var(--home-accent-gradient);
+   */
+
+  background: #f093fb;
+  opacity: 0;
+  transition: var(--home-transition);
+  z-index: -1;
+}
+
+.home-page .feature-card:hover {
+  transform: translateY(-10px);
+  border-color: #667eea;
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 0 30px rgba(102, 126, 234, 0.3);
+}
+
+.home-page .feature-card:hover::before {
+  opacity: 0.2;
+  background: #5a67d8 !important;
+}
+
+.home-page .card-hover-effect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  transition: background 0.3s ease;
+}
+
+.home-page .feature-icon {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+  display: block;
+  animation: bounceIn 0.6s ease-out;
+  filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+  color: #ffffff;
+}
+
+.home-page .feature-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: #1a202c;
+  text-shadow: none;
+  font-weight: 700;
+}
+
+.home-page .feature-description {
+  color: #2d3748;
+  line-height: 1.6;
+  text-shadow: none;
+  font-weight: 500;
+}
+
+/* Benefits Section */
+.home-page .benefits-section {
+  padding: 6rem 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+.home-page .benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.home-page .benefit-item {
+  text-align: center;
+  padding: 2rem;
+  animation: fadeInUp 0.8s ease-out both;
+  transition: transform 0.3s ease;
+}
+
+.home-page .benefit-item:hover {
+  transform: translateY(-5px);
+}
+
+.home-page .benefit-item:nth-child(1) {
+  animation-delay: 0.1s;
+}
+.home-page .benefit-item:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.home-page .benefit-item:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.home-page .benefit-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: block;
+  animation: pulse 2s infinite;
+}
+
+.home-page .benefit-item h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--home-text-primary);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .benefit-item p {
+  color: var(--home-text-primary);
+  line-height: 1.6;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+}
+
+/* CTA Section */
+.home-page .cta-section {
+  padding: 6rem 2rem;
+  background: var(--home-primary-gradient);
+  position: relative;
+  overflow: hidden;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+  border-radius: var(--home-border-radius);
+  margin-top: 2rem;
+  margin-bottom: 2rem;
+}
+
+.home-page .cta-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+  opacity: 0.3;
+}
+
+.home-page .cta-content {
+  text-align: center;
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+}
+
+.home-page .cta-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: white;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .cta-description {
+  font-size: 1.2rem;
+  margin-bottom: 2.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+}
+
+.home-page .cta-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.home-page .cta-btn {
+  background: white;
+  color: #0f0f23;
+  font-weight: 600;
+}
+
+.home-page .cta-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-3px);
+}
+
+.home-page .cta-note {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+}
+
+/* Dashboard Styles */
+.home-page .dashboard-container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 2rem;
+  padding-right: 2rem;
+}
+
+.home-page .welcome-header {
+  text-align: center;
+  margin-bottom: 4rem;
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.welcome-title {
+  font-size: 3rem;
+  font-weight: 700;
+  color: var(--home-text-primary);
+  margin-bottom: 1rem;
+  text-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.home-page .welcome-subtitle {
+  font-size: 1.3rem;
+  color: var(--home-text-primary);
+  text-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .quick-access-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+  margin-bottom: 4rem;
+}
+
+.home-page .quick-access-card {
+  background: var(--home-card-bg);
+  border: 1px solid var(--home-card-border);
+  border-radius: var(--home-border-radius);
+  padding: 2.5rem;
+  text-align: center;
+  backdrop-filter: blur(20px);
+  transition: var(--home-transition);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: var(--home-shadow-light);
+}
+
+.home-page .quick-access-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--home-accent-gradient);
+  opacity: 0;
+  transition: var(--home-transition);
+  z-index: -1;
+}
+
+.home-page .quick-access-card:hover {
+  transform: translateY(-10px);
+  border-color: transparent;
+}
+
+.home-page .quick-access-card:hover::before {
+  opacity: 0.1;
+}
+
+.home-page .card-icon {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+  display: block;
+  animation: bounceIn 0.6s ease-out;
+}
+
+.home-page .quick-access-card h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--home-text-primary);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .quick-access-card p {
+  color: var(--home-text-primary);
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+}
+
+.home-page .logout-section {
+  text-align: center;
+}
+
+.home-page .logout-btn {
+  background: transparent;
+  color: var(--home-text-secondary);
+  border: 2px solid var(--home-card-border);
+  backdrop-filter: blur(10px);
+  transition: var(--home-transition);
+}
+
+.home-page .logout-btn:hover {
+  background: rgba(255, 59, 48, 0.1);
+  border-color: #ff3b30;
+  color: #ff3b30;
+  transform: translateY(-3px);
+}
+
+/* Scroll Animation Classes */
+.scroll-animate {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+}
+
+.scroll-animate.animate {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Override scroll animations for feature cards */
+.features-section.scroll-animate .feature-card {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Reveal Animation */
+.benefit-item,
+.quick-access-card {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease-out;
+}
+
+.benefit-item.reveal,
+.quick-access-card.reveal {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Force feature cards to always be visible */
+.feature-card {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: all 0.3s ease !important;
+}
+
+/* Animations */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(100px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .hero-section,
+  .features-section,
+  .benefits-section,
+  .cta-section,
+  .dashboard-container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .hero-section {
+    flex-direction: column;
+    text-align: center;
+    padding: 1rem;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.2rem;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .features-grid,
+  .benefits-grid,
+  .quick-access-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-title {
+    font-size: 2rem;
+  }
+
+  .cta-title {
+    font-size: 2rem;
+  }
+
+  .floating-elements {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .btn {
+    padding: 0.8rem 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+/* Home Page Smooth Scrolling */
+.home-page {
+  scroll-behavior: smooth;
+}
+
+/* Home Page Custom Scrollbar */
+.home-page ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.home-page ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.home-page ::-webkit-scrollbar-thumb {
+  background: var(--home-primary-gradient);
+  border-radius: 4px;
+}
+
+.home-page ::-webkit-scrollbar-thumb:hover {
+  background: var(--home-secondary-gradient);
+}
+
+/* Enhanced Hover Effects */
+.feature-card:hover .feature-icon,
+.quick-access-card:hover .card-icon {
+  transform: scale(1.1) rotate(5deg);
+  transition: transform 0.3s ease;
+}
+
+/* Focus States for Accessibility */
+.btn:focus,
+.feature-card:focus,
+.quick-access-card:focus {
+  outline: 2px solid var(--accent-gradient);
+  outline-offset: 2px;
+}
+
+/* Smooth Transitions for Home Page Interactive Elements */
+.home-page * {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+/* Additional Visual Enhancements */
+.hero-badge,
+.feature-card,
+.quick-access-card {
+  position: relative;
+}
+
+.hero-badge::after,
+.feature-card::after,
+.quick-access-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transform: translateX(-100%);
+  transition: transform 0.6s ease;
+}
+
+.hero-badge:hover::after,
+.feature-card:hover::after,
+.quick-access-card:hover::after {
+  transform: translateX(100%);
+}
+
+/* Glow Effects */
+.hero-title,
+.welcome-title {
+  filter: drop-shadow(0 0 20px rgba(102, 126, 234, 0.3));
+}
+
+.feature-card:hover,
+.quick-access-card:hover {
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2), 0 0 30px rgba(79, 172, 254, 0.1);
+}
+
+/* Home Page Transitions */
+.home-page {
+  animation: pageLoad 0.8s ease-out;
+}
+
+@keyframes pageLoad {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Additional CSS Overrides to Ensure Home Page Styles Work */
+.home-page-content {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Override any MainLayout content styles for Home page */
+.home-page-content .content {
+  background: transparent;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+
+/* Ensure landing container takes full width and height */
+.landing-container {
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Override any Bootstrap or default styles that might interfere */
+.landing-container *,
+.hero-section *,
+.features-section *,
+.benefits-section *,
+.cta-section *,
+.dashboard-container * {
+  box-sizing: border-box;
+}
+
+/* Ensure text colors are applied correctly */
+.landing-container h1,
+.landing-container h2,
+.landing-container h3,
+.landing-container h4,
+.landing-container h5,
+.landing-container h6 {
+  color: var(--text-primary);
+}
+
+.landing-container p {
+  color: var(--text-secondary);
+}
+
+/* Override any default link styles */
+.landing-container a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Ensure buttons have proper styling */
+.landing-container .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  vertical-align: middle;
+  user-select: none;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* Home Page Button Styles */
+.home-page .btn-primary {
+  background: var(--home-primary-gradient);
+  color: white;
+  box-shadow: var(--home-shadow-light);
+}
+
+.home-page .btn-outline {
+  background: transparent;
+  color: var(--home-text-primary);
+  border: 2px solid var(--home-card-border);
+  backdrop-filter: blur(10px);
+}
+
+/* Ensure proper spacing and layout */
+.hero-section,
+.features-section,
+.benefits-section,
+.cta-section {
+  width: 100%;
+}
+
+/* Responsive adjustments - now handled in individual sections */
+
+/* Note: Background is now handled globally in app.css */
+
+/* Home Page Specific Styles */
+.landing-container,
+.dashboard-container {
+  color: var(--home-text-primary);
+}
+
+/* Ensure proper z-index for floating elements */
+.floating-icon {
+  z-index: 10;
+}
+
+/* Home Page Card Styles */
+.quick-access-card {
+  background: var(--home-card-bg);
+  border: 1px solid var(--home-card-border);
+  border-radius: var(--home-border-radius);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Ensure proper text rendering for gradient text */
+.hero-title,
+.welcome-title,
+.section-title {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Override any existing form or input styles */
+.landing-container input,
+.landing-container textarea,
+.landing-container select {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-primary);
+  border-radius: var(--border-radius);
+}
+
+/* Ensure proper focus states */
+.landing-container *:focus {
+  outline: 2px solid var(--accent-gradient);
+  outline-offset: 2px;
+}
+
+/* Override any existing table styles */
+.landing-container table {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.landing-container th,
+.landing-container td {
+  border-color: var(--card-border);
+  color: var(--text-primary);
+}
+
+/* Ensure proper scrollbar styling */
+.landing-container ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.landing-container ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.landing-container ::-webkit-scrollbar-thumb {
+  background: var(--primary-gradient);
+  border-radius: 4px;
+}
+
+.landing-container ::-webkit-scrollbar-thumb:hover {
+  background: var(--secondary-gradient);
+}
+
+/* CRITICAL: Force feature cards to be visible */
+.home-page .feature-card,
+.feature-card {
+  background: #667eea !important;
+  border: 5px solid #ffffff !important;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+  display: block !important;
+  z-index: 999 !important;
+  min-height: 200px !important;
+  width: 100% !important;
+  box-shadow: 0 0 30px rgba(102, 126, 234, 0.8) !important;
+}
+
+.home-page .feature-card *,
+.feature-card * {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
