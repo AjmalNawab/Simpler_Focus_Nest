@@ -1,0 +1,40 @@
+﻿@using FocusNest.Layout;
+<style>
+    audio {
+        width: 90%;
+        height: auto;
+        padding: 5px;
+    }
+
+    ul {
+        display: flex;
+        justify-content: center; /* centers children horizontally */
+        list-style-type: none; /* remove bullet points */
+        padding: 0;
+        margin: 0;
+    }
+
+</style>
+<div class="timer-box-sidebar d-flex flex-column align-items-center w-100">
+    <p class="fs-5 mb-1">Music Player</p>
+    <ul>
+        <li class = "btn btn-timer" @onclick="() => ToggleLofi()">Dark Lofi</li>
+    </ul>
+    @if (showLofi)
+    {
+        <audio controls="controls">
+            <source src="/audio/dark%20lo-fi.mp3" type="audio/mpeg" />
+        </audio>
+    }
+  
+    </div>
+
+@code {
+    bool showLofi = false;
+    bool showLofi2 = false;
+    private void ToggleLofi()
+    {
+        showLofi = !showLofi;
+        StateHasChanged();
+    }
+}

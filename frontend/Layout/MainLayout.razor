@@ -1,0 +1,78 @@
+﻿@inherits LayoutComponentBase
+@inject AuthService AuthService
+@inject NavigationManager NavigationManager
+
+<div class="page">
+    @if (isAuthenticated && !IsAuthPage())
+    {
+        <Header />
+        
+        <div class="main-layout" style="display: flex; flex-direction: row; width: 100%; height: 100%; gap: 10px;">
+            <div class="navbar-column" style="width: 15%;">
+                <NavMenu />
+            </div>
+            <div class="content-column" style="width: 85%;">
+                <main class="main-content">
+                    <div class="content">
+                        @Body
+                    </div>
+                </main>
+            </div>
+        </div>
+    }
+    else if (IsHomePage())
+    {
+        <!-- Full width content for Home page without header -->
+        <main class="main-content home-page-content">
+            @Body
+        </main>
+    }
+    else
+    {
+        <!-- Full width content for auth pages -->
+        <main class="main-content auth-page-content">
+            <div class="content">
+                @Body
+            </div>
+        </main>
+    }
+</div>
+
+@code {
+    private bool isAuthenticated = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CheckAuthState();
+        AuthService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
+
+    public void Dispose()
+    {
+        AuthService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+    }
+
+    private async Task CheckAuthState()
+    {
+        isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        StateHasChanged();
+    }
+
+    private void OnAuthenticationStateChanged(bool isAuth)
+    {
+        isAuthenticated = isAuth;
+        StateHasChanged();
+    }
+
+    private bool IsAuthPage()
+    {
+        var uri = NavigationManager.Uri;
+        return uri.Contains("/signup") || uri.Contains("/login");
+    }
+
+    private bool IsHomePage()
+    {
+        var uri = NavigationManager.Uri;
+        return uri == "/" || uri.EndsWith("/");
+    }
+}

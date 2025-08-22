@@ -1,0 +1,296 @@
+﻿
+@using FocusNest.Components.Pages
+@inject AuthService AuthService
+
+<div class="navbar-container @(collapseNavMenu ? "collapsed" : "")">
+    <!-- Side Navigation Menu -->
+    <div class="side-nav">
+        <nav class="nav-menu">
+            @if (isAuthenticated)
+            {
+                <!-- Home Link -->
+                <div class="nav-item">
+                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                        <span class="nav-icon">🏠</span>
+                        <span class="nav-text">Dashboard Home</span>
+                    </NavLink>
+                </div>
+                
+                <!-- Main App Features -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Productivity Tools</h6>
+                    
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="quickadd">
+                            <span class="nav-icon">📝</span>
+                            <span class="nav-text">Quick Task Creator</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="pomodoro">
+                            <span class="nav-icon">🍅</span>
+                            <span class="nav-text">Focus Timer</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="music">
+                            <span class="nav-icon">🎵</span>
+                            <span class="nav-text">Focus Music Player</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="flashcards">
+                            <span class="nav-icon">📚</span>
+                            <span class="nav-text">Study FlashCards</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="counter">
+                            <span class="nav-icon">📓</span>
+                            <span class="nav-text">Smart Notepad</span>
+                        </NavLink>
+                    </div>
+
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="account">
+                            <span class="nav-icon">⚙️</span>
+                            <span class="nav-text">Account Settings</span>
+                        </NavLink>
+                    </div>
+                </div>
+
+                <!-- Quick Access Toggles -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Quick Access</h6>
+                    
+                    <div class="nav-item">
+                        <button class="nav-link toggle-button" @onclick="ToggleTimer">
+                            <span class="nav-icon">⏱️</span>
+                            <span class="nav-text">@(showTimer ? "Hide Quick Timer" : "Show Quick Timer")</span>
+                        </button>
+                    </div>
+
+                    <div class="nav-item">
+                        <button class="nav-link toggle-button" @onclick="TogglePomodoro">
+                            <span class="nav-icon">🍅</span>
+                            <span class="nav-text">@(showPomodoro ? "Hide Focus Timer" : "Show Focus Timer")</span>
+                        </button>
+                    </div>
+
+                    <div class="nav-item">
+                        <button class="nav-link toggle-button" @onclick="ToggleMusic">
+                            <span class="nav-icon">🎧</span>
+                            <span class="nav-text">@(showMusic ? "Hide Music Player" : "Show Music Player")</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Embedded Components -->
+                @if (showTimer)
+                {
+                    <div class="embedded-component">
+                        <div class="timer-box">
+                            <h6 class="component-title">Quick Timer</h6>
+                            <div class="timer-display">@($"{hours:D2}:{minutes:D2}:{seconds:D2}")</div>
+                            <div class="timer-controls">
+                                <button class="btn btn-primary btn-sm" @onclick="StartTimer">Start</button>
+                                <button class="btn btn-secondary btn-sm" @onclick="StopTimer">Stop</button>
+                                <button class="btn btn-outline-secondary btn-sm" @onclick="ResetTimer">Reset</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                @if (showPomodoro)
+                {
+                    <div class="embedded-component">
+                        <PomodoroTimer />
+                    </div>
+                }
+
+                @if (showMusic)
+                {
+                    <div class="embedded-component">
+                        <Music />
+                    </div>
+                }
+            }
+            else
+            {
+                <!-- Guest User Experience -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Welcome to FocusNest</h6>
+                    
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="/signup">
+                            <span class="nav-icon">🚀</span>
+                            <span class="nav-text">Create Account</span>
+                        </NavLink>
+                    </div>
+                    
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="/login">
+                            <span class="nav-icon">🔐</span>
+                            <span class="nav-text">Sign In</span>
+                        </NavLink>
+                    </div>
+                </div>
+
+                <!-- Guest Info -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Why FocusNest?</h6>
+                    
+                    <div class="guest-info">
+                        <div class="info-item">
+                            <span class="info-icon">🧠</span>
+                            <span class="info-text">Neurodivergent-Friendly</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">⚡</span>
+                            <span class="info-text">Lightning Fast</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-icon">🔒</span>
+                            <span class="info-text">Privacy First</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </nav>
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button class="theme-btn" @onclick="ToggleTheme" title="Toggle Theme">
+            <span class="theme-icon">🌓</span>
+        </button>
+    </div>
+</div>
+
+<!-- Mobile Toggle Button (Fixed Position) -->
+<div class="mobile-toggle-btn @(collapseNavMenu ? "collapsed" : "")" @onclick="ToggleNavMenu">
+    <span class="mobile-toggle-icon">☰</span>
+</div>
+
+@code {
+    private bool collapseNavMenu = false; // Start expanded on desktop
+    private bool isAuthenticated = false;
+    private bool isDarkTheme = false;
+
+    // Timer variables
+    private bool showTimer = false;
+    private bool showPomodoro = false;
+    private bool showMusic = false;
+    private int totalSeconds = 0;
+    private int hours = 0;
+    private int minutes = 0;
+    private int seconds = 0;
+    private bool IsRunning = false;
+    private CancellationTokenSource? source;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+        await CheckAuthenticationState();
+        
+        // On mobile, start collapsed
+        if (IsMobileDevice())
+        {
+            collapseNavMenu = true;
+        }
+    }
+
+    public void Dispose()
+    {
+        AuthService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+        source?.Cancel();
+    }
+
+    private async Task CheckAuthenticationState()
+    {
+        isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        StateHasChanged();
+    }
+
+    private void OnAuthenticationStateChanged(bool isAuth)
+    {
+        isAuthenticated = isAuth;
+        StateHasChanged();
+    }
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+    private bool IsMobileDevice()
+    {
+        // Simple mobile detection - you can enhance this
+        return false; // Default to desktop behavior
+    }
+
+    private void ToggleTimer()
+    {
+        showTimer = !showTimer;
+        if (!showTimer)
+        {
+            StopTimer();
+        }
+    }
+
+    private void TogglePomodoro()
+    {
+        showPomodoro = !showPomodoro;
+    }
+
+    private void ToggleMusic()
+    {
+        showMusic = !showMusic;
+    }
+
+    private void ToggleTheme()
+    {
+        isDarkTheme = !isDarkTheme;
+        // Add logic to apply theme change to your app
+        // You might need to use JS interop to update CSS variables
+        StateHasChanged();
+    }
+
+    async Task StartTimer()
+    {
+        if (!IsRunning)
+        {
+            source = new CancellationTokenSource();
+            var token = source.Token;
+            IsRunning = true;
+
+            while (!token.IsCancellationRequested)
+            {
+                await Task.Delay(1000, token);
+                totalSeconds++;
+                hours = totalSeconds / 3600;
+                minutes = (totalSeconds % 3600) / 60;
+                seconds = totalSeconds % 60;
+                InvokeAsync(StateHasChanged);
+            }
+        }
+    }
+
+    private void StopTimer()
+    {
+        source?.Cancel();
+        IsRunning = false;
+    }
+
+    private void ResetTimer()
+    {
+        StopTimer();
+        totalSeconds = 0;
+        hours = minutes = seconds = 0;
+        StateHasChanged();
+    }
+}

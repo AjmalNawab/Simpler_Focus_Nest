@@ -1,0 +1,164 @@
+using System.Net.Http.Json;
+using Blazored.LocalStorage;
+
+namespace FocusNest.Components.Services
+{
+    public class AuthService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly ILocalStorageService _localStorage;
+
+        public AuthService(HttpClient httpClient, ILocalStorageService localStorage)
+        {
+            _httpClient = httpClient;
+            _localStorage = localStorage;
+        }
+
+        public event Action<bool>? AuthenticationStateChanged;
+
+        public async Task<bool> IsAuthenticatedAsync()
+        {
+            try
+            {
+                var token = await _localStorage.GetItemAsync<string>("authToken");
+                if (string.IsNullOrEmpty(token))
+                {
+                    return false;
+                }
+
+                // Try to validate the token by making a request to a protected endpoint
+                // or check if the token is still valid
+                var user = await GetCurrentUserAsync();
+                if (user == null)
+                {
+                    // If no user info, clear the invalid token
+                    await ClearInvalidTokenAsync();
+                    return false;
+                }
+
+                return true;
+            }
+            catch
+            {
+                // If any error occurs, clear the invalid token and return false
+                await ClearInvalidTokenAsync();
+                return false;
+            }
+        }
+
+        private async Task ClearInvalidTokenAsync()
+        {
+            await _localStorage.RemoveItemAsync("authToken");
+            await _localStorage.RemoveItemAsync("user");
+            AuthenticationStateChanged?.Invoke(false);
+        }
+
+        public async Task<string?> GetTokenAsync()
+        {
+            return await _localStorage.GetItemAsync<string>("authToken");
+        }
+
+        public async Task<AuthResult> SignUpAsync(string username, string email, string password)
+        {
+            try
+            {
+                var userDto = new { Username = username, Email = email, Password = password };
+                var response = await _httpClient.PostAsJsonAsync("/api/auth/signup", userDto);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<SignUpResponse>();
+                    if (result?.Token != null)
+                    {
+                        await _localStorage.SetItemAsync("authToken", result.Token);
+                        await _localStorage.SetItemAsync("user", result.User);
+                        AuthenticationStateChanged?.Invoke(true);
+                        return new AuthResult { Success = true, Message = result.Message };
+                    }
+                }
+                
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return new AuthResult { Success = false, Message = errorContent };
+            }
+            catch (Exception ex)
+            {
+                return new AuthResult { Success = false, Message = $"Error: {ex.Message}" };
+            }
+        }
+
+        public async Task<AuthResult> LoginAsync(string username, string password)
+        {
+            try
+            {
+                var loginDto = new { Username = username, Password = password };
+                var response = await _httpClient.PostAsJsonAsync("/api/auth/login", loginDto);
+                
+                if (response.IsSuccessStatusCode)
+                {
+                    var result = await response.Content.ReadFromJsonAsync<LoginResponse>();
+                    if (result?.Token != null)
+                    {
+                        await _localStorage.SetItemAsync("authToken", result.Token);
+                        await _localStorage.SetItemAsync("user", result.User);
+                        AuthenticationStateChanged?.Invoke(true);
+                        return new AuthResult { Success = true, Message = result.Message };
+                    }
+                }
+                
+                var errorContent = await response.Content.ReadAsStringAsync();
+                return new AuthResult { Success = false, Message = errorContent };
+            }
+            catch (Exception ex)
+            {
+                return new AuthResult { Success = false, Message = $"Error: {ex.Message}" };
+            }
+        }
+
+        public async Task LogoutAsync()
+        {
+            await _localStorage.RemoveItemAsync("authToken");
+            await _localStorage.RemoveItemAsync("user");
+            AuthenticationStateChanged?.Invoke(false);
+        }
+
+        public async Task<UserInfo?> GetCurrentUserAsync()
+        {
+            return await _localStorage.GetItemAsync<UserInfo>("user");
+        }
+
+        // Add a method to force clear authentication state (useful for debugging)
+        public async Task ForceClearAuthAsync()
+        {
+            await _localStorage.RemoveItemAsync("authToken");
+            await _localStorage.RemoveItemAsync("user");
+            AuthenticationStateChanged?.Invoke(false);
+        }
+    }
+
+    public class AuthResult
+    {
+        public bool Success { get; set; }
+        public string Message { get; set; } = string.Empty;
+    }
+
+    public class SignUpResponse
+    {
+        public string Message { get; set; } = string.Empty;
+        public string Token { get; set; } = string.Empty;
+        public UserInfo User { get; set; } = new();
+    }
+
+    public class LoginResponse
+    {
+        public string Message { get; set; } = string.Empty;
+        public string Token { get; set; } = string.Empty;
+        public UserInfo User { get; set; } = new();
+    }
+
+    public class UserInfo
+    {
+        public int Id { get; set; }
+        public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+    }
+}

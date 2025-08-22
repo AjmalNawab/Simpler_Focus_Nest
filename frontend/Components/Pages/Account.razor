@@ -1,0 +1,220 @@
+@page "/account"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>Account Settings - FocusNest</PageTitle>
+
+<div class="account-container">
+    <div class="account-header">
+        <h1 class="account-title">⚙️ Account Settings</h1>
+        <p class="account-subtitle">Manage your profile and preferences</p>
+    </div>
+
+    @if (currentUser != null)
+    {
+        <div class="account-content">
+            <!-- Profile Section -->
+            <div class="profile-section">
+                <h2 class="section-title">👤 Profile Information</h2>
+                <div class="profile-card">
+                    <div class="profile-avatar-large">
+                        <span>👤</span>
+                    </div>
+                    <div class="profile-details">
+                        <div class="detail-item">
+                            <label class="detail-label">Username:</label>
+                            <span class="detail-value">@currentUser.Username</span>
+                        </div>
+                        <div class="detail-item">
+                            <label class="detail-label">Email:</label>
+                            <span class="detail-value">@currentUser.Email</span>
+                        </div>
+                        <div class="detail-item">
+                            <label class="detail-label">User ID:</label>
+                            <span class="detail-value">@currentUser.Id</span>
+                        </div>
+                        <div class="detail-item">
+                            <label class="detail-label">Member Since:</label>
+                            <span class="detail-value">@DateTime.Now.ToString("MMMM yyyy")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Section -->
+            <div class="settings-section">
+                <h2 class="section-title">🔧 Preferences</h2>
+                <div class="settings-card">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3 class="setting-title">Dark Mode</h3>
+                            <p class="setting-description">Switch between light and dark themes</p>
+                        </div>
+                        <div class="setting-control">
+                            <label class="switch">
+                                <input type="checkbox" checked="@isDarkMode" @onchange="ToggleDarkMode">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3 class="setting-title">Notifications</h3>
+                            <p class="setting-description">Receive focus session reminders</p>
+                        </div>
+                        <div class="setting-control">
+                            <label class="switch">
+                                <input type="checkbox" checked="@notificationsEnabled" @onchange="ToggleNotifications">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h3 class="setting-title">Auto-save</h3>
+                            <p class="setting-description">Automatically save your progress</p>
+                        </div>
+                        <div class="setting-control">
+                            <label class="switch">
+                                <input type="checkbox" checked="@autoSaveEnabled" @onchange="ToggleAutoSave">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div class="stats-section">
+                <h2 class="section-title">📊 Your Progress</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">🍅</div>
+                        <div class="stat-number">@totalPomodoros</div>
+                        <div class="stat-label">Focus Sessions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-number">@totalFocusHours</div>
+                        <div class="stat-label">Hours Focused</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-number">@totalTasks</div>
+                        <div class="stat-label">Tasks Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🎯</div>
+                        <div class="stat-number">@completionRate%</div>
+                        <div class="stat-label">Completion Rate</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Section -->
+            <div class="actions-section">
+                <h2 class="section-title">🚀 Quick Actions</h2>
+                <div class="actions-grid">
+                    <button class="action-btn primary" @onclick="ExportData">
+                        <span class="action-icon">📤</span>
+                        <span>Export Data</span>
+                    </button>
+                    <button class="action-btn secondary" @onclick="ResetPreferences">
+                        <span class="action-icon">🔄</span>
+                        <span>Reset Preferences</span>
+                    </button>
+                    <button class="action-btn danger" @onclick="DeleteAccount">
+                        <span class="action-icon">🗑️</span>
+                        <span>Delete Account</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="loading-section">
+            <div class="loading-spinner"></div>
+            <p>Loading account information...</p>
+        </div>
+    }
+
+    <!-- Back to Dashboard Button -->
+    <div class="back-section">
+        <button class="back-btn" @onclick="GoBack">
+            <span class="back-icon">←</span>
+            <span>Back to Dashboard</span>
+        </button>
+    </div>
+</div>
+
+@code {
+    private UserInfo? currentUser;
+    private bool isDarkMode = false;
+    private bool notificationsEnabled = true;
+    private bool autoSaveEnabled = true;
+    
+    // Mock statistics - replace with real data
+    private int totalPomodoros = 25;
+    private int totalFocusHours = 8;
+    private int totalTasks = 12;
+    private int completionRate = 85;
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentUser = await AuthService.GetCurrentUserAsync();
+        if (currentUser == null)
+        {
+            Navigation.NavigateTo("/login");
+        }
+    }
+
+    private void ToggleDarkMode(ChangeEventArgs e)
+    {
+        isDarkMode = (bool)e.Value;
+        // Implement theme switching logic
+        Console.WriteLine($"Dark mode: {isDarkMode}");
+    }
+
+    private void ToggleNotifications(ChangeEventArgs e)
+    {
+        notificationsEnabled = (bool)e.Value;
+        // Implement notification toggle logic
+        Console.WriteLine($"Notifications: {notificationsEnabled}");
+    }
+
+    private void ToggleAutoSave(ChangeEventArgs e)
+    {
+        autoSaveEnabled = (bool)e.Value;
+        // Implement auto-save toggle logic
+        Console.WriteLine($"Auto-save: {autoSaveEnabled}");
+    }
+
+    private void ExportData()
+    {
+        // Implement data export logic
+        Console.WriteLine("Exporting data...");
+    }
+
+    private void ResetPreferences()
+    {
+        // Implement preferences reset logic
+        isDarkMode = false;
+        notificationsEnabled = true;
+        autoSaveEnabled = true;
+        Console.WriteLine("Preferences reset to default");
+    }
+
+    private void DeleteAccount()
+    {
+        // Implement account deletion logic
+        Console.WriteLine("Account deletion requested");
+    }
+
+    private void GoBack()
+    {
+        Navigation.NavigateTo("/");
+    }
+}

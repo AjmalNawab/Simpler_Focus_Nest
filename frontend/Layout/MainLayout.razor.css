@@ -1,0 +1,139 @@
+/* Clean Main Layout CSS */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  margin-top: 50px;
+  min-height: calc(100vh - 50px);
+}
+
+.navbar-column {
+  position: relative !important;
+  width: 15% !important;
+  height: calc(100vh - 50px) !important;
+  background: linear-gradient(
+    180deg,
+    #2c3e50 0%,
+    #34495e 50%,
+    #2c3e50 100%
+  ) !important;
+  backdrop-filter: blur(20px) !important;
+  overflow-y: auto !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0 12px 12px 0;
+}
+
+.content-column {
+  flex: 1 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: transparent !important;
+  width: 85% !important;
+  min-height: calc(100vh - 50px) !important;
+}
+
+.main-content {
+  flex: 1;
+  padding: 1rem;
+  min-height: calc(100vh - 50px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.content {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.98);
+  border-radius: 24px;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.12);
+  padding: 2rem;
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  min-height: calc(100vh - 100px);
+  margin: 0;
+}
+
+.auth-page-content {
+  margin-left: 0 !important;
+  margin-top: 0;
+  padding: 2rem;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+
+.home-page-content {
+  margin-left: 0 !important;
+  margin-top: 0;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: transparent;
+}
+
+@media (max-width: 1200px) {
+  .navbar-column {
+    width: 20%;
+  }
+  .content-column {
+    width: 80%;
+  }
+}
+
+@media (max-width: 1024px) {
+  .navbar-column {
+    width: 25%;
+  }
+  .content-column {
+    width: 75%;
+  }
+}
+
+/* Only apply mobile layout on very small screens */
+@media (max-width: 600px) {
+  .main-layout {
+    flex-direction: column;
+  }
+
+  .navbar-column {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 100%;
+    height: auto;
+  }
+
+  .content-column {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .main-content {
+    padding: 1rem;
+  }
+
+  .content {
+    padding: 2rem;
+    margin: 0 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 0.5rem;
+  }
+
+  .content {
+    padding: 1.5rem;
+    margin: 0 0.5rem;
+  }
+}

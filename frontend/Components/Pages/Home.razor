@@ -1,0 +1,206 @@
+﻿@page "/"
+@inject AuthService AuthService
+@inject NavigationManager Navigation
+
+<PageTitle>FocusNest - Your Productivity Companion</PageTitle>
+
+@if (isAuthenticated)
+{
+    <!-- Authenticated User Dashboard -->
+    <div class="dashboard-container">
+        <div class="welcome-header">
+            <h1 class="welcome-title">Welcome back to FocusNest! ☕</h1>
+            <p class="welcome-subtitle">Ready to boost your productivity? Let's get focused!</p>
+        </div>
+
+        <!-- Quick Access Grid -->
+        <div class="quick-access-grid">
+            <div class="quick-access-card">
+                <div class="card-icon">🍅</div>
+                <h3>Pomodoro Timer</h3>
+                <p>Stay focused with timed work sessions</p>
+                <a href="/pomodoro" class="btn btn-primary">Start Timer</a>
+            </div>
+
+            <div class="quick-access-card">
+                <div class="card-icon">📝</div>
+                <h3>Quick Task Creator</h3>
+                <p>Capture your thoughts instantly</p>
+                <a href="/quickadd" class="btn btn-primary">Create Task</a>
+            </div>
+
+            <div class="quick-access-card">
+                <div class="card-icon">🎵</div>
+                <h3>Focus Music</h3>
+                <p>Curated sounds for concentration</p>
+                <a href="/music" class="btn btn-primary">Listen Now</a>
+            </div>
+
+            <div class="quick-access-card">
+                <div class="card-icon">📊</div>
+                <h3>Account Settings</h3>
+                <p>Manage your profile and preferences</p>
+                <a href="/account" class="btn btn-primary">View Profile</a>
+            </div>
+        </div>
+
+        <!-- Logout Section -->
+        <div class="logout-section">
+            <button @onclick="Logout" class="btn btn-outline logout-btn">
+                <span class="btn-icon">🚪</span>
+                Sign Out
+            </button>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Beautiful Landing Page for Unauthenticated Users -->
+    <div class="landing-container">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-icon">⭐</span>
+                    <span class="badge-text">Neurodivergent-Friendly</span>
+                </div>
+                <h1 class="hero-title">FocusNest</h1>
+                <p class="hero-subtitle">Your ultimate productivity companion for focused work and mindful breaks</p>
+                <p class="hero-description">
+                    Designed specifically for neurodivergent minds, FocusNest helps you stay focused, 
+                    manage time effectively, and achieve your goals with scientifically-proven techniques.
+                </p>
+                <div class="hero-actions">
+                    <a href="/signup" class="btn btn-primary hero-btn">
+                        <span class="btn-icon">🚀</span>
+                        Get Started Free
+                    </a>
+                    <a href="/login" class="btn btn-outline hero-btn">
+                        <span class="btn-icon">🔐</span>
+                        Sign In
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="floating-elements">
+                    <div class="floating-icon">🍅</div>
+                    <div class="floating-icon">📝</div>
+                    <div class="floating-icon">🎵</div>
+                    <div class="floating-icon">⏰</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features-section">
+            <h2 class="section-title">Why FocusNest Works</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3 class="feature-title">Brain-Friendly Design</h3>
+                    <p class="feature-description">Built with neurodivergent needs in mind. Simple, clear, and distraction-free interface that works with your brain, not against it.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">⏱️</div>
+                    <h3 class="feature-title">Smart Time Management</h3>
+                    <p class="feature-description">Pomodoro technique with customizable intervals. Perfect for maintaining focus without burnout.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">Task Capture</h3>
+                    <p class="feature-description">Quick task creation that captures your thoughts before they slip away. Never lose a brilliant idea again.</p>
+                </div>
+
+                <div class="feature-card">
+                    <div class="feature-icon">🎧</div>
+                    <h3 class="feature-title">Focus Music</h3>
+                    <p class="feature-description">Curated ambient sounds and focus music scientifically proven to enhance concentration and reduce distractions.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits Section -->
+        <section class="benefits-section">
+            <h2 class="section-title">Join Thousands of Focused Users</h2>
+            <div class="benefits-grid">
+                <div class="benefit-item">
+                    <div class="benefit-icon">📈</div>
+                    <h3>Increased Productivity</h3>
+                    <p>Users report 3x improvement in focus and task completion</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">😌</div>
+                    <h3>Reduced Stress</h3>
+                    <p>Better time management leads to less anxiety and overwhelm</p>
+                </div>
+                <div class="benefit-item">
+                    <div class="benefit-icon">🎓</div>
+                    <h3>Academic Success</h3>
+                    <p>Perfect for students with ADHD, autism, and other neurodivergent conditions</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Transform Your Focus?</h2>
+                <p class="cta-description">Join the FocusNest community and discover what focused productivity feels like.</p>
+                <div class="cta-actions">
+                    <a href="/signup" class="btn btn-primary cta-btn">
+                        <span class="btn-icon">🚀</span>
+                        Start Your Free Journey
+                    </a>
+                    <a href="/login" class="btn btn-outline cta-btn">
+                        <span class="btn-icon">🔐</span>
+                        Welcome Back
+                    </a>
+                </div>
+                <p class="cta-note">No credit card required • Free forever • Privacy-first</p>
+            </div>
+        </section>
+    </div>
+}
+
+
+
+@code {
+    private bool isAuthenticated = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CheckAuthState();
+        AuthService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
+
+    public void Dispose()
+    {
+        AuthService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+    }
+
+    private async Task CheckAuthState()
+    {
+        isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        StateHasChanged();
+    }
+
+    private void OnAuthenticationStateChanged(bool isAuth)
+    {
+        isAuthenticated = isAuth;
+        StateHasChanged();
+    }
+
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        await CheckAuthState();
+        Navigation.NavigateTo("/");
+    }
+}
+
+
+
+
+
