@@ -1,7 +1,12 @@
 @page "/flashcards"
 @using System.Collections.Generic
+@using FocusNest.Components.Services
+@inject IFlashCardService FlashCardService
+@inject AuthService AuthService
 
 <PageTitle>FlashCards - FocusNest</PageTitle>
+
+<link href="css/FlashCards.css" rel="stylesheet" />
 
 <div class="flashcards-container">
     <div class="flashcards-header">
@@ -13,57 +18,87 @@
         </button>
     </div>
 
-    <div class="flashcards-grid">
-        @for (int i = 0; i < flashCards.Count; i += 4)
-        {
-            <div class="card-container">
-                @for (int j = i; j < Math.Min(i + 4, flashCards.Count); j++)
-                {
-                    var card = flashCards[j];
-                    <div class="flashcard @(card.IsFlipped ? "flipped" : "")" @onclick="() => FlipCard(card)">
-                        <div class="flashcard-inner">
-                            <div class="flashcard-front">
-                                <div class="card-content">
-                                    <div class="card-header">
-                                        <span class="card-number">#@(j + 1)</span>
-                                        <div class="card-actions">
-                                            <button class="action-btn edit-btn" @onclick="() => EditCard(card)" @onclick:stopPropagation="true">
-                                                ✏️
-                                            </button>
-                                            <button class="action-btn delete-btn" @onclick="() => DeleteCard(card)" @onclick:stopPropagation="true">
-                                                🗑️
-                                            </button>
+    @if (isLoading)
+    {
+        <div class="loading-container">
+            <div class="loading-spinner">🔄</div>
+            <p>Loading flash cards...</p>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="error-container">
+            <div class="error-icon">⚠️</div>
+            <p class="error-message">@errorMessage</p>
+            <button class="retry-btn" @onclick="LoadFlashCards">Retry</button>
+        </div>
+    }
+    else if (flashCards.Count == 0)
+    {
+        <div class="empty-container">
+            <div class="empty-icon">📚</div>
+            <h3>No flash cards yet</h3>
+            <p>Create your first flash card to get started!</p>
+            <button class="add-first-card-btn" @onclick="ShowAddCardModal">
+                <span class="btn-icon">➕</span>
+                Create Your First Card
+            </button>
+        </div>
+    }
+    else
+    {
+        <div class="flashcards-grid">
+            @for (int i = 0; i < flashCards.Count; i += 4)
+            {
+                <div class="card-container">
+                    @for (int j = i; j < Math.Min(i + 4, flashCards.Count); j++)
+                    {
+                        var card = flashCards[j];
+                        <div class="flashcard @(card.IsFlipped ? "flipped" : "")" @onclick="() => FlipCard(card)">
+                            <div class="flashcard-inner">
+                                <div class="flashcard-front">
+                                    <div class="card-content">
+                                        <div class="card-header">
+                                            <span class="card-number">#@(card.Id)</span>
+                                            <div class="card-actions">
+                                                <button class="action-btn edit-btn" @onclick="() => EditCard(card)" @onclick:stopPropagation="true">
+                                                    ✏️
+                                                </button>
+                                                <button class="action-btn delete-btn" @onclick="() => DeleteCard(card)" @onclick:stopPropagation="true">
+                                                    🗑️
+                                                </button>
+                                            </div>
                                         </div>
+                                        <div class="question-icon">❓</div>
+                                        <h3 class="question-text">@card.Question</h3>
+                                        <div class="flip-hint">Click to reveal answer</div>
                                     </div>
-                                    <div class="question-icon">❓</div>
-                                    <h3 class="question-text">@card.Question</h3>
-                                    <div class="flip-hint">Click to reveal answer</div>
                                 </div>
-                            </div>
-                            <div class="flashcard-back">
-                                <div class="card-content">
-                                    <div class="card-header">
-                                        <span class="card-number">#@(j + 1)</span>
-                                        <div class="card-actions">
-                                            <button class="action-btn edit-btn" @onclick="() => EditCard(card)" @onclick:stopPropagation="true">
-                                                ✏️
-                                            </button>
-                                            <button class="action-btn delete-btn" @onclick="() => DeleteCard(card)" @onclick:stopPropagation="true">
-                                                🗑️
-                                            </button>
+                                <div class="flashcard-back">
+                                    <div class="card-content">
+                                        <div class="card-header">
+                                            <span class="card-number">#@(card.Id)</span>
+                                            <div class="card-actions">
+                                                <button class="action-btn edit-btn" @onclick="() => EditCard(card)" @onclick:stopPropagation="true">
+                                                    ✏️
+                                                </button>
+                                                <button class="action-btn delete-btn" @onclick="() => DeleteCard(card)" @onclick:stopPropagation="true">
+                                                    🗑️
+                                                </button>
+                                            </div>
                                         </div>
+                                        <div class="answer-icon">💡</div>
+                                        <h3 class="answer-text">@card.Answer</h3>
+                                        <div class="flip-hint">Click to see question</div>
                                     </div>
-                                    <div class="answer-icon">💡</div>
-                                    <h3 class="answer-text">@card.Answer</h3>
-                                    <div class="flip-hint">Click to see question</div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                }
-            </div>
-        }
-    </div>
+                    }
+                </div>
+            }
+        </div>
+    }
 
     <div class="flashcards-footer">
         <div class="stats">
@@ -112,53 +147,33 @@
     private FlashCard? editingCard = null;
     private string currentQuestion = string.Empty;
     private string currentAnswer = string.Empty;
+    private bool isLoading = true;
+    private string? errorMessage = null;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
-        // Initialize with dummy questions and answers
-        flashCards = new List<FlashCard>
+        await LoadFlashCards();
+    }
+
+    private async Task LoadFlashCards()
+    {
+        try
         {
-            new FlashCard 
-            { 
-                Question = "What is the capital of France?", 
-                Answer = "Paris is the capital and largest city of France." 
-            },
-            new FlashCard 
-            { 
-                Question = "What is 2 + 2?", 
-                Answer = "2 + 2 equals 4. This is a basic arithmetic fact." 
-            },
-            new FlashCard 
-            { 
-                Question = "What is the chemical symbol for gold?", 
-                Answer = "Au is the chemical symbol for gold, from the Latin word 'aurum'." 
-            },
-            new FlashCard 
-            { 
-                Question = "Who wrote 'Romeo and Juliet'?", 
-                Answer = "William Shakespeare wrote the famous tragedy 'Romeo and Juliet'." 
-            },
-            new FlashCard 
-            { 
-                Question = "What is the largest planet in our solar system?", 
-                Answer = "Jupiter is the largest planet in our solar system." 
-            },
-            new FlashCard 
-            { 
-                Question = "What year did World War II end?", 
-                Answer = "World War II ended in 1945 with the surrender of Germany and Japan." 
-            },
-            new FlashCard 
-            { 
-                Question = "What is the square root of 16?", 
-                Answer = "The square root of 16 is 4, since 4 × 4 = 16." 
-            },
-            new FlashCard 
-            { 
-                Question = "What is the main component of the sun?", 
-                Answer = "The sun is primarily composed of hydrogen (about 74%) and helium (about 24%)." 
-            }
-        };
+            isLoading = true;
+            errorMessage = null;
+            
+            // For now, we'll load all cards. In a real app, you'd get the user ID from AuthService
+            flashCards = await FlashCardService.GetFlashCardsAsync();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error loading flash cards: {ex.Message}";
+            Console.WriteLine(errorMessage);
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 
     private void FlipCard(FlashCard card)
@@ -182,31 +197,75 @@
         showModal = true;
     }
 
-    private void DeleteCard(FlashCard card)
+    private async Task DeleteCard(FlashCard card)
     {
-        flashCards.Remove(card);
-        StateHasChanged();
+        try
+        {
+            var success = await FlashCardService.DeleteFlashCardAsync(card.Id);
+            if (success)
+            {
+                await LoadFlashCards(); // Reload to get updated data
+            }
+            else
+            {
+                errorMessage = "Failed to delete flash card";
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error deleting flash card: {ex.Message}";
+            Console.WriteLine(errorMessage);
+        }
     }
 
-    private void SaveCard()
+    private async Task SaveCard()
     {
         if (string.IsNullOrWhiteSpace(currentQuestion) || string.IsNullOrWhiteSpace(currentAnswer))
             return;
 
-        if (editingCard != null)
+        try
         {
-            // Edit existing card
-            editingCard.Question = currentQuestion;
-            editingCard.Answer = currentAnswer;
-        }
-        else
-        {
-            // Add new card
-            flashCards.Add(new FlashCard
+            if (editingCard != null)
             {
-                Question = currentQuestion,
-                Answer = currentAnswer
-            });
+                // Edit existing card
+                editingCard.Question = currentQuestion;
+                editingCard.Answer = currentAnswer;
+                
+                var success = await FlashCardService.UpdateFlashCardAsync(editingCard);
+                if (success)
+                {
+                    await LoadFlashCards(); // Reload to get updated data
+                }
+                else
+                {
+                    errorMessage = "Failed to update flash card";
+                }
+            }
+            else
+            {
+                // Add new card
+                var newCard = new FlashCard
+                {
+                    Question = currentQuestion,
+                    Answer = currentAnswer,
+                    UserId = 1 // TODO: Get actual user ID from AuthService
+                };
+                
+                var createdCard = await FlashCardService.CreateFlashCardAsync(newCard);
+                if (createdCard.Id > 0)
+                {
+                    await LoadFlashCards(); // Reload to get new data
+                }
+                else
+                {
+                    errorMessage = "Failed to create flash card";
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = $"Error saving flash card: {ex.Message}";
+            Console.WriteLine(errorMessage);
         }
 
         CloseModal();
@@ -220,10 +279,5 @@
         currentAnswer = string.Empty;
     }
 
-    public class FlashCard
-    {
-        public string Question { get; set; } = string.Empty;
-        public string Answer { get; set; } = string.Empty;
-        public bool IsFlipped { get; set; } = false;
-    }
+
 }

@@ -332,7 +332,7 @@
 
 .home-page .feature-card {
   background: #00f2fe !important;
-  border: 3px solid #ffffff !important;
+  border: 1px solid #ffffff !important;
   border-radius: var(--home-border-radius) !important;
   padding: 2.5rem !important;
   text-align: center !important;
@@ -392,7 +392,7 @@
   margin-bottom: 1.5rem;
   display: block;
   animation: bounceIn 0.6s ease-out;
-  filter: drop-shadow(0 0 10px rgba(102, 126, 234, 0.5));
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
   color: #ffffff;
 }
 
@@ -400,15 +400,15 @@
   font-size: 1.5rem;
   font-weight: 600;
   margin-bottom: 1rem;
-  color: #1a202c;
-  text-shadow: none;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   font-weight: 700;
 }
 
 .home-page .feature-description {
-  color: #2d3748;
+  color: #ffffff;
   line-height: 1.6;
-  text-shadow: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
   font-weight: 500;
 }
 
@@ -537,6 +537,7 @@
 .home-page .cta-btn:hover {
   background: rgba(255, 255, 255, 0.9);
   transform: translateY(-3px);
+  color: #7453ad;
 }
 
 .home-page .cta-note {
@@ -581,17 +582,23 @@
 }
 
 .home-page .quick-access-card {
-  background: var(--home-card-bg);
-  border: 1px solid var(--home-card-border);
-  border-radius: var(--home-border-radius);
-  padding: 2.5rem;
-  text-align: center;
-  backdrop-filter: blur(20px);
-  transition: var(--home-transition);
-  position: relative;
-  overflow: hidden;
-  cursor: pointer;
-  box-shadow: var(--home-shadow-light);
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  border-radius: var(--home-border-radius) !important;
+  padding: 2.5rem !important;
+  text-align: center !important;
+  backdrop-filter: blur(20px) !important;
+  transition: var(--home-transition) !important;
+  position: relative !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+  margin-bottom: 1rem !important;
+  z-index: 1 !important;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+  display: block !important;
 }
 
 .home-page .quick-access-card::before {
@@ -621,21 +628,23 @@
   margin-bottom: 1.5rem;
   display: block;
   animation: bounceIn 0.6s ease-out;
+  color: #ffffff !important;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)) !important;
 }
 
 .home-page .quick-access-card h3 {
   font-size: 1.5rem;
   font-weight: 600;
   margin-bottom: 1rem;
-  color: var(--home-text-primary);
-  text-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+  color: #ffffff !important;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5) !important;
 }
 
 .home-page .quick-access-card p {
-  color: var(--home-text-primary);
+  color: #ffffff !important;
   margin-bottom: 2rem;
   line-height: 1.6;
-  text-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
 }
 
 .home-page .logout-section {
@@ -1114,6 +1123,27 @@
   min-height: 200px !important;
   width: 100% !important;
   box-shadow: 0 0 30px rgba(102, 126, 234, 0.8) !important;
+}
+
+/* CRITICAL: Force quick access cards to be visible */
+.home-page .quick-access-card,
+.quick-access-card {
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  opacity: 1 !important;
+  transform: none !important;
+  visibility: visible !important;
+  display: block !important;
+  z-index: 999 !important;
+  min-height: 200px !important;
+  width: 100% !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2) !important;
+}
+
+.home-page .quick-access-card *,
+.quick-access-card * {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .home-page .feature-card *,

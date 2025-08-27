@@ -98,3 +98,7 @@ body {
     height: 5rem;
   }
 }
+.main-layout {
+  display: flex;
+  flex-direction: row;
+}

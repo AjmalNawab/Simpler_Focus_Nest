@@ -2,21 +2,93 @@
 @inject AuthService AuthService
 @inject NavigationManager NavigationManager
 
+<style>
+body{
+
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+}
+.main-layout {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 100px); /* Subtract header height */
+  /* margin-top: 20px; */
+  position: fixed;
+  top: 100px; /* Position below header */
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.main-layout-column {
+  display: flex;
+  flex-direction: row;
+  gap: 20px; /* Gap between navbar and content columns */
+  height: 100%;
+}
+.app-header {
+  height: 70px;
+  z-index: 1000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+.navbar-column {
+  background-color: #f8f9fa; /* Light gray background for navbar */
+  min-width: 320px; /* Fixed width for navbar */
+  
+
+
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  overflow: hidden; /* Prevent scrolling in navbar */
+}
+
+.content-column {
+  flex: 1; /* Takes remaining space */
+  /* padding: 20px; */
+  height: 100%;
+  overflow-y: auto; /* Make content column scrollable */
+}
+
+.main-content {
+  height: 100%;
+}
+
+.content {
+  height: 100%;
+}
+
+/* Home page specific styles */
+.home-page-content {
+  width: 100%;
+  padding: 0;
+}
+
+/* Auth page specific styles */
+.auth-page-content {
+  width: 100%;
+  padding: 0;
+}
+</style>
+
 <div class="page">
     @if (isAuthenticated && !IsAuthPage())
     {
         <Header />
         
         <div class="main-layout">
-            <div class="navbar-column">
-                <NavMenu />
-            </div>
-            <div class="content-column">
-                <main class="main-content">
-                    <div class="content">
-                        @Body
-                    </div>
-                </main>
+            <div class="main-layout-column">
+                <div class="navbar-column">
+                    <NavMenu />
+                </div>
+                <div class="content-column">
+                    <main class="main-content">
+                        <div class="content">
+                            @Body
+                        </div>
+                    </main>
+                </div>
             </div>
         </div>
     }
