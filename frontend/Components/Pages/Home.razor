@@ -1,8 +1,11 @@
 ﻿@page "/"
 @inject AuthService AuthService
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
 
 <PageTitle>FocusNest - Your Productivity Companion</PageTitle>
+
+<div class="home-page">
 
 @if (isAuthenticated)
 {
@@ -15,32 +18,39 @@
 
         <!-- Quick Access Grid -->
         <div class="quick-access-grid">
-            <div class="quick-access-card">
-                <div class="card-icon">🍅</div>
+            <div class="quick-access-card" @onclick="@(() => NavigateTo("/pomodoro"))">
+                <div class="card-icon">⏰</div>
                 <h3>Pomodoro Timer</h3>
                 <p>Stay focused with timed work sessions</p>
-                <a href="/pomodoro" class="btn btn-primary">Start Timer</a>
+                <div class="card-hover-effect"></div>
             </div>
 
-            <div class="quick-access-card">
-                <div class="card-icon">📝</div>
+            <div class="quick-access-card" @onclick="@(() => NavigateTo("/quickadd"))">
+                <div class="card-icon">✏</div>
                 <h3>Quick Task Creator</h3>
                 <p>Capture your thoughts instantly</p>
-                <a href="/quickadd" class="btn btn-primary">Create Task</a>
+                <div class="card-hover-effect"></div>
             </div>
 
-            <div class="quick-access-card">
+            <div class="quick-access-card" @onclick="@(() => NavigateTo("/music"))">
                 <div class="card-icon">🎵</div>
                 <h3>Focus Music</h3>
                 <p>Curated sounds for concentration</p>
-                <a href="/music" class="btn btn-primary">Listen Now</a>
+                <div class="card-hover-effect"></div>
             </div>
 
-            <div class="quick-access-card">
-                <div class="card-icon">📊</div>
+            <div class="quick-access-card" @onclick="@(() => NavigateTo("/account"))">
+                <div class="card-icon">⚙</div>
                 <h3>Account Settings</h3>
                 <p>Manage your profile and preferences</p>
-                <a href="/account" class="btn btn-primary">View Profile</a>
+                <div class="card-hover-effect"></div>
+            </div>
+
+            <div class="quick-access-card" @onclick="@(() => NavigateTo("/flashcards"))">
+                <div class="card-icon">📚</div>
+                <h3>Study Flash Cards</h3>
+                <p>Create and review cards for effective learning</p>
+                <div class="card-hover-effect"></div>
             </div>
         </div>
 
@@ -87,42 +97,54 @@ else
                     <div class="floating-icon">📝</div>
                     <div class="floating-icon">🎵</div>
                     <div class="floating-icon">⏰</div>
+                    <div class="floating-icon">📚</div>
                 </div>
             </div>
         </section>
 
         <!-- Features Section -->
-        <section class="features-section">
+        <section class="features-section scroll-animate" id="features">
             <h2 class="section-title">Why FocusNest Works</h2>
             <div class="features-grid">
-                <div class="feature-card">
+                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
                     <div class="feature-icon">🧠</div>
                     <h3 class="feature-title">Brain-Friendly Design</h3>
                     <p class="feature-description">Built with neurodivergent needs in mind. Simple, clear, and distraction-free interface that works with your brain, not against it.</p>
+                    <div class="card-hover-effect"></div>
                 </div>
 
-                <div class="feature-card">
-                    <div class="feature-icon">⏱️</div>
+                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="feature-icon">⏰</div>
                     <h3 class="feature-title">Smart Time Management</h3>
                     <p class="feature-description">Pomodoro technique with customizable intervals. Perfect for maintaining focus without burnout.</p>
+                    <div class="card-hover-effect"></div>
                 </div>
 
-                <div class="feature-card">
+                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
                     <div class="feature-icon">🎯</div>
                     <h3 class="feature-title">Task Capture</h3>
                     <p class="feature-description">Quick task creation that captures your thoughts before they slip away. Never lose a brilliant idea again.</p>
+                    <div class="card-hover-effect"></div>
                 </div>
 
-                <div class="feature-card">
+                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
                     <div class="feature-icon">🎧</div>
                     <h3 class="feature-title">Focus Music</h3>
                     <p class="feature-description">Curated ambient sounds and focus music scientifically proven to enhance concentration and reduce distractions.</p>
+                    <div class="card-hover-effect"></div>
+                </div>
+
+                <div class="feature-card" @onclick="@(() => NavigateTo("/flashcards"))">
+                    <div class="feature-icon">📚</div>
+                    <h3 class="feature-title">Study Flash Cards</h3>
+                    <p class="feature-description">Create and review flash cards for effective learning and memory retention. Perfect for studying and exam preparation.</p>
+                    <div class="card-hover-effect"></div>
                 </div>
             </div>
         </section>
 
         <!-- Benefits Section -->
-        <section class="benefits-section">
+        <section class="benefits-section scroll-animate" id="benefits">
             <h2 class="section-title">Join Thousands of Focused Users</h2>
             <div class="benefits-grid">
                 <div class="benefit-item">
@@ -144,7 +166,7 @@ else
         </section>
 
         <!-- CTA Section -->
-        <section class="cta-section">
+        <section class="cta-section scroll-animate" id="cta">
             <div class="cta-content">
                 <h2 class="cta-title">Ready to Transform Your Focus?</h2>
                 <p class="cta-description">Join the FocusNest community and discover what focused productivity feels like.</p>
@@ -164,8 +186,7 @@ else
     </div>
 }
 
-
-
+</div>
 @code {
     private bool isAuthenticated = false;
 
@@ -173,6 +194,14 @@ else
     {
         await CheckAuthState();
         AuthService.AuthenticationStateChanged += OnAuthenticationStateChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitializeScrollAnimations();
+        }
     }
 
     public void Dispose()
@@ -198,9 +227,19 @@ else
         await CheckAuthState();
         Navigation.NavigateTo("/");
     }
+
+    private void NavigateTo(string path)
+    {
+        Navigation.NavigateTo(path);
+    }
+
+    private async Task ScrollToSection(string sectionId)
+    {
+        await JSRuntime.InvokeVoidAsync("scrollToSection", sectionId);
+    }
+
+    private async Task InitializeScrollAnimations()
+    {
+        await JSRuntime.InvokeVoidAsync("initializeScrollAnimations");
+    }
 }
-
-
-
-
-

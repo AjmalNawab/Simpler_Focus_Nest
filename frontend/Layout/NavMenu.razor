@@ -1,6 +1,502 @@
-﻿
-@using FocusNest.Components.Pages
+﻿@using FocusNest.Components.Pages
 @inject AuthService AuthService
+
+<style>
+.navbar-container {
+  height: 100%;
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 25%, #2c3e50 50%, #34495e 75%, #2c3e50 100%);
+  background-size: 400% 400%;
+  border-radius: 10px;
+  margin: 5px;
+  box-shadow: 
+    0 25px 50px rgba(0, 0, 0, 0.25),
+    0 15px 30px rgba(0, 0, 0, 0.15),
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  position: relative;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 3px solid;
+  border-image: linear-gradient(135deg, #e74c3c, #f39c12, #f1c40f, #27ae60, #3498db, #9b59b6) 1;
+  animation: borderGlow 4s ease-in-out infinite alternate;
+}
+
+.navbar-container::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(231, 76, 60, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(52, 152, 219, 0.1) 0%, transparent 50%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+  pointer-events: none;
+  animation: subtleShift 8s ease-in-out infinite;
+}
+
+@@keyframes borderGlow {
+  0% { border-image: linear-gradient(135deg, #e74c3c, #f39c12, #f1c40f, #27ae60, #3498db, #9b59b6) 1; }
+  100% { border-image: linear-gradient(135deg, #9b59b6, #e74c3c, #f39c12, #f1c40f, #27ae60, #3498db) 1; }
+
+}
+
+@@keyframes subtleShift {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+.side-nav {
+  height: 100%;
+  padding: 20px 0;
+  position: relative;
+  z-index: 1;
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 20px;
+}
+
+.nav-section {
+  margin-bottom: 25px;
+}
+
+.nav-section-title {
+  color: #f39c12;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  padding: 12px 20px;
+  position: relative;
+  background: rgba(243, 156, 18, 0.1);
+  border-radius: 10px;
+  border: 1px solid rgba(243, 156, 18, 0.2);
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.nav-section-title::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #f39c12,
+    #e74c3c,
+    #f39c12,
+    transparent
+  );
+  border-radius: 1px;
+  animation: titleGlow 3s ease-in-out infinite alternate;
+}
+
+@@keyframes titleGlow {
+  0% { box-shadow: 0 0 10px rgba(243, 156, 18, 0.5); }
+  100% { box-shadow: 0 0 20px rgba(243, 156, 18, 0.8); }
+}
+
+.nav-item {
+  margin-bottom: 5px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  color: #ecf0f1;
+  text-decoration: none;
+  border-radius: 15px;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+  text-align: left;
+  font-size: 0.95rem;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+}
+
+.nav-link::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.1),
+    transparent
+  );
+  transition: left 0.5s ease;
+}
+
+.nav-link:hover::before {
+  left: 100%;
+}
+
+.nav-link:hover {
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.2), rgba(52, 152, 219, 0.2));
+  color: #ffffff;
+  transform: translateX(8px) translateY(-2px);
+  box-shadow: 
+    0 12px 30px rgba(0, 0, 0, 0.3),
+    0 8px 20px rgba(231, 76, 60, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border-color: rgba(231, 76, 60, 0.4);
+}
+
+.nav-link.active {
+  background: linear-gradient(135deg, rgba(46, 204, 113, 0.3), rgba(52, 152, 219, 0.3));
+  color: #ffffff;
+  box-shadow: 
+    0 12px 30px rgba(0, 0, 0, 0.3),
+    0 8px 20px rgba(46, 204, 113, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  border-color: rgba(46, 204, 113, 0.5);
+}
+
+.nav-icon {
+  font-size: 1.2rem;
+  width: 24px;
+  text-align: center;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.nav-text {
+  font-weight: 500;
+  flex: 1;
+}
+
+.toggle-button {
+  cursor: pointer;
+}
+
+.toggle-button:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+}
+
+.embedded-component {
+  margin: 20px 0;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(52, 73, 94, 0.8), rgba(44, 62, 80, 0.8));
+  border-radius: 20px;
+  backdrop-filter: blur(15px);
+  border: 2px solid;
+  border-image: linear-gradient(135deg, #3498db, #9b59b6, #e74c3c) 1;
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.embedded-component::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.embedded-component:hover::before {
+  left: 100%;
+}
+
+.timer-box {
+  text-align: center;
+}
+
+.component-title {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.timer-display {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: white;
+  margin-bottom: 10px;
+  font-family: "Courier New", monospace;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.timer-controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.timer-controls .btn {
+  padding: 6px 12px;
+  font-size: 0.75rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.timer-controls .btn-primary {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+}
+
+.timer-controls .btn-secondary {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: white;
+}
+
+.timer-controls .btn-outline-secondary {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.timer-controls .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+.guest-info {
+  padding: 0 15px;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 0;
+}
+
+.info-icon {
+  font-size: 1.1rem;
+  width: 20px;
+  text-align: center;
+}
+
+.info-text {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.theme-toggle {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.theme-btn {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 0.8), rgba(52, 152, 219, 0.8));
+  border: 2px solid;
+  border-image: linear-gradient(135deg, #9b59b6, #3498db) 1;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(15px);
+  box-shadow: 
+    0 10px 25px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.theme-btn:hover {
+  background: linear-gradient(135deg, rgba(155, 89, 182, 1), rgba(52, 152, 219, 1));
+  transform: scale(1.15) rotate(5deg);
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.4),
+    0 0 30px rgba(155, 89, 182, 0.5);
+}
+
+.theme-btn:hover::before {
+  opacity: 1;
+}
+
+.theme-icon {
+  font-size: 1.2rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+}
+
+.mobile-toggle-btn {
+  display: none;
+  position: fixed;
+  top: 120px;
+  left: 20px;
+  z-index: 1001;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  color: white;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.mobile-toggle-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Responsive Design */
+@@media (max-width: 768px) {
+  .navbar-container {
+    position: fixed;
+    left: -100%;
+    top: 0;
+    height: 100vh;
+    width: 280px;
+    transition: left 0.3s ease;
+    z-index: 1000;
+  }
+
+  .navbar-container.collapsed {
+    left: 0;
+  }
+
+  .mobile-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mobile-toggle-btn.collapsed {
+    left: 20px;
+  }
+}
+
+/* Smooth animations for all interactive elements */
+.nav-link,
+.toggle-button,
+.theme-btn,
+.mobile-toggle-btn {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Hover effects for better interactivity */
+.nav-link:active {
+  transform: scale(0.98);
+}
+
+.theme-btn:active {
+  transform: scale(0.95);
+}
+
+/* Custom scrollbar for the entire navbar */
+.navbar-container::-webkit-scrollbar {
+  width: 8px;
+}
+
+.navbar-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 4px;
+  margin: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.navbar-container::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #e74c3c, #f39c12, #f1c40f, #27ae60, #3498db, #9b59b6);
+  background-size: 200% 200%;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  animation: scrollbarGlow 3s ease-in-out infinite;
+}
+
+.navbar-container::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #9b59b6, #e74c3c, #f39c12, #f1c40f, #27ae60, #3498db);
+  background-size: 200% 200%;
+  box-shadow: 0 0 15px rgba(155, 89, 182, 0.6);
+  transform: scale(1.1);
+}
+
+.navbar-container::-webkit-scrollbar-corner {
+  background: rgba(44, 62, 80, 0.8);
+  border-radius: 4px;
+}
+
+/* Custom scrollbar for embedded components */
+.embedded-component::-webkit-scrollbar {
+  width: 6px;
+}
+
+.embedded-component::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.embedded-component::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, #3498db, #9b59b6, #e74c3c);
+  border-radius: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.embedded-component::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, #e74c3c, #3498db, #9b59b6);
+  box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
+}
+
+/* Scrollbar animations */
+@@keyframes scrollbarGlow {
+  0%, 100% { 
+    box-shadow: 0 0 5px rgba(231, 76, 60, 0.3);
+  }
+  25% { 
+    box-shadow: 0 0 5px rgba(243, 156, 18, 0.3);
+  }
+  50% { 
+    box-shadow: 0 0 5px rgba(46, 204, 113, 0.3);
+  }
+  75% { 
+    box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+  }
+}
+</style>
 
 <div class="navbar-container @(collapseNavMenu ? "collapsed" : "")">
     <!-- Side Navigation Menu -->
@@ -19,6 +515,13 @@
                 <!-- Main App Features -->
                 <div class="nav-section">
                     <h6 class="nav-section-title">Productivity Tools</h6>
+
+                         <div class="nav-item">
+                        <NavLink class="nav-link" href="flashcards">
+                            <span class="nav-icon">📚</span>
+                            <span class="nav-text">Study FlashCards</span>
+                        </NavLink>
+                    </div>
                     
                     <div class="nav-item">
                         <NavLink class="nav-link" href="quickadd">
@@ -41,12 +544,7 @@
                         </NavLink>
                     </div>
 
-                    <div class="nav-item">
-                        <NavLink class="nav-link" href="flashcards">
-                            <span class="nav-icon">📚</span>
-                            <span class="nav-text">Study FlashCards</span>
-                        </NavLink>
-                    </div>
+               
 
                     <div class="nav-item">
                         <NavLink class="nav-link" href="counter">
@@ -163,12 +661,7 @@
         </nav>
     </div>
 
-    <!-- Theme Toggle -->
-    <div class="theme-toggle">
-        <button class="theme-btn" @onclick="ToggleTheme" title="Toggle Theme">
-            <span class="theme-icon">🌓</span>
-        </button>
-    </div>
+
 </div>
 
 <!-- Mobile Toggle Button (Fixed Position) -->

@@ -54,7 +54,7 @@ namespace backend.Controllers
             var token = GenerateJwtToken(user);
             return Ok(new { message = "User registered successfully.", token, user = new { user.Id, user.Username, user.Email } });
         }
-
+//this is login endpoint/api
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
         {
