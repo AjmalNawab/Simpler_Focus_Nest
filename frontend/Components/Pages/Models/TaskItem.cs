@@ -1,13 +1,14 @@
 ﻿namespace FocusNest.Components.Pages.Models
-
 {
     public class TaskItem
     {
+        public int Id { get; set; }
         public required string Title { get; set; }
         public required string Description { get; set; }
-        // string? FocusLevel { get; set; }  // e.g., "low", "medium", "high"
-        public bool IsDone { get; set; } = false;
-        public List<string> Subtasks { get; set; } = new();
+        public bool IsCompleted { get; set; } = false;
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        public int UserId { get; set; }
 
         public enum FocusLevels
         {
@@ -15,10 +16,5 @@
         }
 
         public FocusLevels FocusLevel { get; set; }
-
-
     }
-
-
-
 }

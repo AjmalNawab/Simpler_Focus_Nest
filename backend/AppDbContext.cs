@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using backend.Models;
 
 namespace backend
 {
@@ -8,6 +9,13 @@ namespace backend
 
         public DbSet<User> Users { get; set; }
         public DbSet<FlashCard> FlashCards { get; set; }
+        public DbSet<Task> Tasks { get; set; }
+        public DbSet<Quiz> Quizzes { get; set; }
+        public DbSet<Question> Questions { get; set; }
+        public DbSet<QuestionOption> QuestionOptions { get; set; }
+        public DbSet<QuestionAnswer> QuestionAnswers { get; set; }
+        public DbSet<QuizAttempt> QuizAttempts { get; set; }
+        public DbSet<AttemptAnswer> AttemptAnswers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +45,134 @@ namespace backend
                     .HasForeignKey(f => f.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+
+            modelBuilder.Entity<Task>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+                entity.Property(e => e.Description).IsRequired().HasMaxLength(1000);
+                entity.Property(e => e.FocusLevel).IsRequired();
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.CreatedAt);
+                
+                // Relationship with User
+                entity.HasOne(t => t.User)
+                    .WithMany()
+                    .HasForeignKey(t => t.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Quiz entities configuration
+            modelBuilder.Entity<Quiz>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Title).IsRequired().HasMaxLength(100);
+                entity.Property(e => e.Description).HasMaxLength(500);
+                entity.Property(e => e.Subject).IsRequired().HasMaxLength(50);
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.CreatedAt);
+                
+                // Relationship with User
+                entity.HasOne(q => q.User)
+                    .WithMany()
+                    .HasForeignKey(q => q.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Question>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Text).IsRequired().HasMaxLength(500);
+                entity.Property(e => e.QuizId).IsRequired();
+                entity.Property(e => e.Type).IsRequired();
+                entity.Property(e => e.Order).IsRequired();
+                entity.HasIndex(e => e.QuizId);
+                entity.HasIndex(e => e.Order);
+                
+                // Relationship with Quiz
+                entity.HasOne(q => q.Quiz)
+                    .WithMany(quiz => quiz.Questions)
+                    .HasForeignKey(q => q.QuizId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<QuestionOption>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Text).IsRequired().HasMaxLength(200);
+                entity.Property(e => e.QuestionId).IsRequired();
+                entity.Property(e => e.Order).IsRequired();
+                entity.HasIndex(e => e.QuestionId);
+                entity.HasIndex(e => e.Order);
+                
+                // Relationship with Question
+                entity.HasOne(o => o.Question)
+                    .WithMany(q => q.Options)
+                    .HasForeignKey(o => o.QuestionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<QuestionAnswer>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Text).IsRequired().HasMaxLength(200);
+                entity.Property(e => e.QuestionId).IsRequired();
+                entity.HasIndex(e => e.QuestionId);
+                
+                // Relationship with Question
+                entity.HasOne(a => a.Question)
+                    .WithMany(q => q.Answers)
+                    .HasForeignKey(a => a.QuestionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<QuizAttempt>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.QuizId).IsRequired();
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.StartedAt).IsRequired();
+                entity.HasIndex(e => e.QuizId);
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.StartedAt);
+                
+                // Relationships
+                entity.HasOne(a => a.Quiz)
+                    .WithMany(q => q.Attempts)
+                    .HasForeignKey(a => a.QuizId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                    
+                entity.HasOne(a => a.User)
+                    .WithMany()
+                    .HasForeignKey(a => a.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<AttemptAnswer>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.QuizAttemptId).IsRequired();
+                entity.Property(e => e.QuestionId).IsRequired();
+                entity.Property(e => e.UserAnswer).IsRequired();
+                entity.Property(e => e.AnsweredAt).IsRequired();
+                entity.HasIndex(e => e.QuizAttemptId);
+                entity.HasIndex(e => e.QuestionId);
+                
+                // Relationships
+                entity.HasOne(a => a.QuizAttempt)
+                    .WithMany(attempt => attempt.Answers)
+                    .HasForeignKey(a => a.QuizAttemptId)
+                    .OnDelete(DeleteBehavior.Cascade);
+                    
+                entity.HasOne(a => a.Question)
+                    .WithMany()
+                    .HasForeignKey(a => a.QuestionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
     }
 
@@ -60,5 +196,27 @@ namespace backend
         
         // Navigation property - optional for creation
         public User? User { get; set; }
+    }
+
+    public class Task
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public FocusLevel FocusLevel { get; set; }
+        public bool IsCompleted { get; set; } = false;
+        public int UserId { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+        public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+        
+        // Navigation property
+        public User? User { get; set; }
+    }
+
+    public enum FocusLevel
+    {
+        Low,
+        Medium,
+        High
     }
 }

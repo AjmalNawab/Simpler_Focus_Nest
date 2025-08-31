@@ -1,35 +1,253 @@
-﻿
+﻿@using FocusNest.Components.Pages.Models
+@using FocusNest.Components.Pages.Services
+
+<style>
+.task-card { transition: all 0.3s ease; border-radius: 12px; overflow: hidden; }
+.task-card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important; }
+.task-card-editing { border: 2px solid #667eea; }
+.task-completed .card-body { background-color: #f8f9fa; }
+.focus-level-badge { font-size: 0.75rem !important; padding: 0.5rem 0.75rem; border-radius: 20px; }
+.badge.bg-success { background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important; }
+.badge.bg-warning { background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%) !important; }
+.badge.bg-danger { background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%) !important; }
+</style>
 
 @code {
-    [Parameter] public required TaskItem task { get; set; }
+    [Parameter] public required TaskItem Task { get; set; }
     [Parameter] public EventCallback<TaskItem> OnCompleted { get; set; }
+    [Parameter] public EventCallback<TaskItem> OnEdit { get; set; }
+    [Parameter] public EventCallback<int> OnDelete { get; set; }
+    [Parameter] public EventCallback<int> OnToggleCompletion { get; set; }
 
-    void HandleChecked()
+    private bool isEditing = false;
+    private TaskItem editTask = new() { Title = "", Description = "" };
+
+    protected override void OnInitialized()
     {
-            OnCompleted.InvokeAsync(task); // tell parent to remove me
-            StateHasChanged();
+        editTask = new TaskItem
+        {
+            Id = Task.Id,
+            Title = Task.Title,
+            Description = Task.Description,
+            FocusLevel = Task.FocusLevel
+        };
     }
 
+    void HandleEdit()
+    {
+        isEditing = true;
+        editTask.Title = Task.Title;
+        editTask.Description = Task.Description;
+        editTask.FocusLevel = Task.FocusLevel;
+        Console.WriteLine($"Edit mode activated for task: {Task.Title}");
+    }
+
+    async Task HandleSave()
+    {
+        await OnEdit.InvokeAsync(editTask);
+        isEditing = false;
+    }
+
+    void HandleCancel()
+    {
+        isEditing = false;
+        editTask.Title = Task.Title;
+        editTask.Description = Task.Description;
+        editTask.FocusLevel = Task.FocusLevel;
+    }
+
+    async Task HandleToggleCompletion()
+    {
+        await OnToggleCompletion.InvokeAsync(Task.Id);
+    }
+
+    async Task HandleDelete()
+    {
+        Console.WriteLine($"Delete requested for task: {Task.Title}");
+        await OnDelete.InvokeAsync(Task.Id);
+    }
+
+    string GetFocusLevelColor()
+    {
+        return Task.FocusLevel switch
+        {
+            TaskItem.FocusLevels.Low => "success",
+            TaskItem.FocusLevels.Medium => "warning",
+            TaskItem.FocusLevels.High => "danger",
+            _ => "secondary"
+        };
+    }
+
+    string GetFocusLevelIcon()
+    {
+        return Task.FocusLevel switch
+        {
+            TaskItem.FocusLevels.Low => "🌱",
+            TaskItem.FocusLevels.Medium => "🔥",
+            TaskItem.FocusLevels.High => "⚡",
+            _ => "📝"
+        };
+    }
+
+    string FormatTime(DateTime dateTime)
+    {
+        var now = DateTime.UtcNow;
+        var diff = now - dateTime;
+
+        if (diff.TotalMinutes < 1)
+            return "Just now";
+        if (diff.TotalMinutes < 60)
+            return $"{(int)diff.TotalMinutes}m ago";
+        if (diff.TotalHours < 24)
+            return $"{(int)diff.TotalHours}h ago";
+        if (diff.TotalDays < 7)
+            return $"{(int)diff.TotalDays}d ago";
+        
+        return dateTime.ToString("MMM dd, yyyy");
+    }
 }
 
-<div class="card p-3 mb-3">
-    <h3 class="text-success">@task.Title</h3>
-    <p>@task.Description</p>
-    <p><small>Focus Requirement: @task.FocusLevel</small></p>
-    <p>
-        <input type="checkbox" @bind="task.IsDone"/>
+@if (isEditing)
+{
+    <div class="task-card task-card-editing mb-3">
+        <div class="card border-0 shadow-lg bg-white bg-opacity-90">
+            <div class="card-header bg-gradient-primary text-white border-0">
+                <h5 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>
+                    <i class="bi bi-pencil me-2"></i>
+                    Edit Task
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="editTitleInput" class="form-label fw-bold">
+                            <i class="fas fa-heading me-2"></i>
+                            <i class="bi bi-type me-2"></i>
+                            Task Title
+                        </label>
+                        <input id="editTitleInput" class="form-control form-control-lg" 
+                               @bind="editTask.Title" placeholder="What needs to be done?" />
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-bold">
+                            <i class="fas fa-bullseye me-2"></i>
+                            <i class="bi bi-target me-2"></i>
+                            Focus Level
+                        </label>
+                        <InputRadioGroup @bind-Value="editTask.FocusLevel" class="d-flex gap-3">
+                            <div class="form-check">
+                                <InputRadio Value="TaskItem.FocusLevels.Low" class="form-check-input" />
+                                <label class="form-check-label">
+                                    <span class="badge bg-success">🌱 Low</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <InputRadio Value="TaskItem.FocusLevels.Medium" class="form-check-input" />
+                                <label class="form-check-label">
+                                    <span class="badge bg-warning">🔥 Medium</span>
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <InputRadio Value="TaskItem.FocusLevels.High" class="form-check-input" />
+                                <label class="form-check-label">
+                                    <span class="badge bg-danger">⚡ High</span>
+                                </label>
+                            </div>
+                        </InputRadioGroup>
+                    </div>
+                </div>
 
-        Done
-    </p>
-    <button class="btn btn-completed" @onclick="HandleChecked">Remove Task</button>
+                <div class="mb-4">
+                    <label for="editDescInput" class="form-label fw-bold">
+                        <i class="fas fa-align-left me-2"></i>
+                        <i class="bi bi-text-paragraph me-2"></i>
+                        Description
+                    </label>
+                    <textarea id="editDescInput" class="form-control" rows="4" 
+                              @bind="editTask.Description" 
+                              placeholder="Provide more details about this task..."></textarea>
+                </div>
 
-    @if (task.Subtasks?.Count > 0)
-    {
-        <ul>
-            @foreach (var sub in task.Subtasks)
-            {
-                <li>@sub</li>
-            }
-        </ul>
-    }
-</div>
+                <div class="d-flex gap-3">
+                    <button class="btn btn-primary btn-lg px-4" @onclick="HandleSave">
+                        <i class="fas fa-save me-2"></i>
+                        <i class="bi bi-check-circle me-2"></i>
+                        Save Changes
+                    </button>
+                    <button class="btn btn-outline-secondary btn-lg px-4" @onclick="HandleCancel">
+                        <i class="fas fa-times me-2"></i>
+                        <i class="bi bi-x-circle me-2"></i>
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="task-card mb-3 @(Task.IsCompleted ? "task-completed" : "")">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="focus-level-badge badge bg-@GetFocusLevelColor() fs-6">
+                            @GetFocusLevelIcon() @Task.FocusLevel
+                        </span>
+                        @if (Task.IsCompleted)
+                        {
+                            <span class="badge bg-success fs-6">✅ Completed</span>
+                        }
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-outline-primary btn-sm" @onclick="HandleEdit" title="Edit Task">
+                            <i class="fas fa-edit me-1"></i>
+                            <i class="bi bi-pencil me-1"></i>
+                            Edit
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" @onclick="HandleDelete" title="Delete Task">
+                            <i class="fas fa-trash me-1"></i>
+                            <i class="bi bi-trash me-1"></i>
+                            Delete
+                        </button>
+                    </div>
+                </div>
+
+                <h5 class="card-title mb-2 @(Task.IsCompleted ? "text-decoration-line-through text-muted" : "")">
+                    @Task.Title
+                </h5>
+                
+                <p class="card-text text-muted mb-3 @(Task.IsCompleted ? "text-decoration-line-through" : "")">
+                    @Task.Description
+                </p>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">
+                        <i class="fas fa-clock me-1"></i>
+                        <i class="bi bi-clock me-1"></i>
+                        @FormatTime(Task.CreatedAt)
+                    </small>
+                    
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm @(Task.IsCompleted ? "btn-outline-success" : "btn-success")" @onclick="HandleToggleCompletion">
+                            @if (Task.IsCompleted)
+                            {
+                                <i class="fas fa-undo me-1"></i>
+                                <i class="bi bi-arrow-counterclockwise me-1"></i>
+                                @("Undo")
+                            }
+                            else
+                            {
+                                <i class="fas fa-check me-1"></i>
+                                <i class="bi bi-check me-1"></i>
+                                @("Complete")
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
