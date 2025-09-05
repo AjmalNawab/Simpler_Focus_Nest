@@ -540,7 +540,7 @@
                     <div class="nav-item">
                         <NavLink class="nav-link" href="pomodoro">
                             <span class="nav-icon">🍅</span>
-                            <span class="nav-text">Focus Timer</span>
+                            <span class="nav-text"> Pomodoro Timer</span>
                         </NavLink>
                     </div>
 
@@ -570,12 +570,7 @@
                 <div class="nav-section">
                     <h6 class="nav-section-title">Quick Access</h6>
                     
-                    <div class="nav-item">
-                        <button class="nav-link toggle-button" @onclick="ToggleTimer">
-                            <span class="nav-icon">⏱️</span>
-                            <span class="nav-text">@(showTimer ? "Hide Quick Timer" : "Show Quick Timer")</span>
-                        </button>
-                    </div>
+
 
                     <div class="nav-item">
                         <button class="nav-link toggle-button" @onclick="TogglePomodoro">
@@ -593,20 +588,6 @@
                 </div>
 
                 <!-- Embedded Components -->
-                @if (showTimer)
-                {
-                    <div class="embedded-component">
-                        <div class="timer-box">
-                            <h6 class="component-title">Quick Timer</h6>
-                            <div class="timer-display">@($"{hours:D2}:{minutes:D2}:{seconds:D2}")</div>
-                            <div class="timer-controls">
-                                <button class="btn btn-primary btn-sm" @onclick="StartTimer">Start</button>
-                                <button class="btn btn-secondary btn-sm" @onclick="StopTimer">Stop</button>
-                                <button class="btn btn-outline-secondary btn-sm" @onclick="ResetTimer">Reset</button>
-                            </div>
-                        </div>
-                    </div>
-                }
 
                 @if (showPomodoro)
                 {
@@ -679,16 +660,9 @@
     private bool isAuthenticated = false;
     private bool isDarkTheme = false;
 
-    // Timer variables
-    private bool showTimer = false;
+    // Component visibility toggles
     private bool showPomodoro = false;
     private bool showMusic = false;
-    private int totalSeconds = 0;
-    private int hours = 0;
-    private int minutes = 0;
-    private int seconds = 0;
-    private bool IsRunning = false;
-    private CancellationTokenSource? source;
 
     protected override async Task OnInitializedAsync()
     {
@@ -705,7 +679,6 @@
     public void Dispose()
     {
         AuthService.AuthenticationStateChanged -= OnAuthenticationStateChanged;
-        source?.Cancel();
     }
 
     private async Task CheckAuthenticationState()
@@ -731,14 +704,7 @@
         return false; // Default to desktop behavior
     }
 
-    private void ToggleTimer()
-    {
-        showTimer = !showTimer;
-        if (!showTimer)
-        {
-            StopTimer();
-        }
-    }
+
 
     private void TogglePomodoro()
     {
@@ -758,37 +724,5 @@
         StateHasChanged();
     }
 
-    async Task StartTimer()
-    {
-        if (!IsRunning)
-        {
-            source = new CancellationTokenSource();
-            var token = source.Token;
-            IsRunning = true;
 
-            while (!token.IsCancellationRequested)
-            {
-                await Task.Delay(1000, token);
-                totalSeconds++;
-                hours = totalSeconds / 3600;
-                minutes = (totalSeconds % 3600) / 60;
-                seconds = totalSeconds % 60;
-                InvokeAsync(StateHasChanged);
-            }
-        }
-    }
-
-    private void StopTimer()
-    {
-        source?.Cancel();
-        IsRunning = false;
-    }
-
-    private void ResetTimer()
-    {
-        StopTimer();
-        totalSeconds = 0;
-        hours = minutes = seconds = 0;
-        StateHasChanged();
-    }
 }

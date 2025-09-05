@@ -1,0 +1,1227 @@
+@using FocusNest.Components.Models
+@using FocusNest.Components.Services
+@inject IJSRuntime JSRuntime
+@inject PomodoroService PomodoroService
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+
+<style>
+.pomodoro-container {
+  text-align: center;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(52, 73, 94, 0.95), rgba(44, 62, 80, 0.95));
+  border-radius: 25px;
+  backdrop-filter: blur(20px);
+  border: 3px solid;
+  border-image: linear-gradient(135deg, #e74c3c, #f39c12, #f1c40f, #27ae60, #3498db, #9b59b6) 1;
+  box-shadow: 
+    0 30px 60px rgba(0, 0, 0, 0.4),
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    inset 0 3px 0 rgba(255, 255, 255, 0.15);
+  position: relative;
+  overflow: hidden;
+  max-width: 800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.pomodoro-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+  transition: left 0.6s ease;
+}
+
+.pomodoro-container:hover::before {
+  left: 100%;
+}
+
+.pomodoro-title {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.phase-indicator {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.phase-icon {
+  font-size: 1.5rem;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.phase-text {
+  color: white;
+  font-weight: 600;
+  font-size: 1rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.session-counter {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
+  margin-bottom: 10px;
+  font-weight: 500;
+}
+
+.time-stats {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 15px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.stat-label {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-family: "Courier New", monospace;
+}
+
+.timer-display {
+  font-size: 3.5rem;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 15px;
+  font-family: "Courier New", monospace;
+  text-shadow: 0 6px 12px rgba(0, 0, 0, 0.6);
+  letter-spacing: 3px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.08));
+  padding: 15px;
+  border-radius: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 8px 20px rgba(0, 0, 0, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+
+.progress-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 15px;
+}
+
+.progress-ring svg {
+  transform: rotate(-90deg);
+  width: 100%;
+  height: 100%;
+}
+
+.progress-ring circle {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.progress-ring .background {
+  stroke: rgba(255, 255, 255, 0.2);
+}
+
+.progress-ring .progress {
+  stroke: #e74c3c;
+  transition: stroke-dashoffset 0.3s ease;
+  filter: drop-shadow(0 0 8px rgba(231, 76, 60, 0.6));
+}
+
+.progress-ring .progress.work {
+  stroke: #e74c3c;
+}
+
+.progress-ring .progress.short-break {
+  stroke: #f39c12;
+}
+
+.progress-ring .progress.long-break {
+  stroke: #27ae60;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  margin-bottom: 15px;
+  flex-wrap: wrap;
+}
+
+.timer-controls .btn {
+  padding: 12px 24px;
+  font-size: 1rem;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  min-width: 120px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.timer-controls .btn-primary {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+}
+
+.timer-controls .btn-secondary {
+  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(250, 112, 154, 0.3);
+}
+
+.timer-controls .btn-outline {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.timer-controls .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.timer-controls .btn:active {
+  transform: translateY(0);
+}
+
+.settings-toggle {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 0.8rem;
+}
+
+.settings-toggle:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+}
+
+.settings-panel {
+  margin-top: 15px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  display: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(15px);
+}
+
+.settings-panel.show {
+  display: block;
+  animation: slideDown 0.3s ease;
+}
+
+@@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-row:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.settings-label {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.settings-input {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: white;
+  width: 80px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: #3498db;
+  box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+}
+
+.settings-toggle-switch {
+  position: relative;
+  width: 50px;
+  height: 25px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 25px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.settings-toggle-switch.active {
+  background: #27ae60;
+}
+
+.settings-toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 21px;
+  height: 21px;
+  background: white;
+  border-radius: 50%;
+  transition: all 0.3s ease;
+}
+
+.settings-toggle-switch.active::after {
+  transform: translateX(25px);
+}
+
+.auto-start-info {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  margin-top: 10px;
+  font-style: italic;
+}
+
+.settings-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-actions .btn {
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-width: 120px;
+}
+
+.settings-actions .btn-primary {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+}
+
+.settings-actions .btn-outline {
+  background: transparent;
+  color: rgba(255, 255, 255, 0.8);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.settings-actions .btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.settings-actions .btn:active {
+  transform: translateY(0);
+}
+
+/* Responsive Design */
+@@media (max-width: 480px) {
+  .timer-display {
+    font-size: 2.5rem;
+  }
+  
+  .timer-controls {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .timer-controls .btn {
+    width: 100%;
+    max-width: 200px;
+  }
+  
+  .settings-row {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+}
+</style>
+
+<div class="pomodoro-container">
+    <h6 class="pomodoro-title">🍅 Pomodoro Timer</h6>
+    
+    <!-- Phase Indicator -->
+    <div class="phase-indicator">
+        <span class="phase-icon">@GetPhaseIcon()</span>
+        <span class="phase-text">@GetPhaseText()</span>
+    </div>
+    
+    <!-- Session Counter -->
+    <div class="session-counter">
+        Session @(completedWorkSessions + 1) of @(settings?.SessionsUntilLongBreak ?? 4)
+        @if (IsLongBreakDue)
+        {
+            <span style="color: #27ae60; font-weight: 600;">• Long Break Next!</span>
+        }
+    </div>
+    
+    <!-- Time Tracking Stats -->
+    <div class="time-stats">
+        <div class="stat-item">
+            <span class="stat-label">Study Time:</span>
+            <span class="stat-value">@FormatTimeSpan(totalStudyTime)</span>
+        </div>
+        <div class="stat-item">
+            <span class="stat-label">Break Time:</span>
+            <span class="stat-value">@FormatTimeSpan(totalBreakTime)</span>
+        </div>
+    </div>
+    
+    <!-- Progress Ring -->
+    <div class="progress-ring">
+        <svg>
+            <circle class="background" cx="60" cy="60" r="52"></circle>
+            <circle class="progress @GetProgressClass()" cx="60" cy="60" r="52" 
+                    stroke-dasharray="@circumference" 
+                    stroke-dashoffset="@strokeDashoffset"></circle>
+        </svg>
+    </div>
+    
+    <!-- Timer Display -->
+    <div class="timer-display">@($"{minutes:D2}:{seconds:D2}")</div>
+    
+    <!-- Debug Info (remove in production) -->
+
+    
+    <!-- Timer Controls -->
+    <div class="timer-controls">
+        @if (!isRunning)
+        {
+            <button class="btn btn-primary" @onclick="StartTimer">
+                <span>▶️</span> Start
+            </button>
+        }
+        else
+        {
+            <button class="btn btn-secondary" @onclick="async () => await PauseTimer()">
+                <span>⏸️</span> Pause
+            </button>
+        }
+        
+        <button class="btn btn-outline" @onclick="StopTimer">
+            <span>⏹️</span> Stop
+        </button>
+        
+        <button class="btn btn-outline" @onclick="ResetSession">
+            <span>🔄</span> Reset
+        </button>
+        
+        <button class="btn btn-outline" @onclick="ClearLocalStorage" style="font-size: 0.8rem; padding: 8px 12px;">
+            <span>🗑️</span> Clear Data
+        </button>
+        
+
+    </div>
+    
+    <!-- Settings Toggle -->
+    <button class="settings-toggle" @onclick="ToggleSettings">
+        <span>⚙️</span> Settings
+    </button>
+    
+    <!-- Settings Panel -->
+    <div class="settings-panel @(showSettings ? "show" : "")">
+        <div class="settings-row">
+            <span class="settings-label">Work Duration (min)</span>
+            <input type="number" class="settings-input" @bind="settings!.WorkDurationMinutes" 
+                   min="1" max="120" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+        </div>
+        
+        <div class="settings-row">
+            <span class="settings-label">Short Break (min)</span>
+            <input type="number" class="settings-input" @bind="settings!.ShortBreakMinutes" 
+                   min="1" max="60" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+        </div>
+        
+        <div class="settings-row">
+            <span class="settings-label">Long Break (min)</span>
+            <input type="number" class="settings-input" @bind="settings!.LongBreakMinutes" 
+                   min="1" max="120" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+        </div>
+        
+        <div class="settings-row">
+            <span class="settings-label">Sessions Until Long Break</span>
+            <input type="number" class="settings-input" @bind="settings!.SessionsUntilLongBreak" 
+                   min="1" max="10" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+        </div>
+        
+        <div class="settings-row">
+            <span class="settings-label">Auto-Start Breaks</span>
+            <div class="settings-toggle-switch @(settings?.AutoStartBreaks == true ? "active" : "")" 
+                 @onclick="ToggleAutoStartBreaks"></div>
+        </div>
+        
+        <div class="settings-row">
+            <span class="settings-label">Auto-Start Work</span>
+            <div class="settings-toggle-switch @(settings?.AutoStartWork == true ? "active" : "")" 
+                 @onclick="ToggleAutoStartWork"></div>
+        </div>
+        
+        <div class="auto-start-info">
+            Auto-start features automatically begin the next phase when the current timer completes.
+        </div>
+        
+        <!-- Settings Action Buttons -->
+        <div class="settings-actions">
+            <button class="btn btn-primary btn-sm" @onclick="SaveSettings">
+                <span>💾</span> Save Settings
+            </button>
+            <button class="btn btn-outline btn-sm" @onclick="CancelSettings">
+                <span>❌</span> Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    // Timer state
+    private bool isRunning = false;
+    private bool isPaused = false;
+    private PomodoroPhase currentPhase = PomodoroPhase.Work;
+    private int completedWorkSessions = 0;
+    private int totalSeconds = 0;
+    private int minutes = 25;
+    private int seconds = 0;
+    private CancellationTokenSource? cancellationToken;
+    
+    // Settings
+    private PomodoroSettings? settings;
+    private PomodoroSettings? originalSettings; // For cancel functionality
+    private bool showSettings = false;
+    
+    // Time tracking
+    private TimeSpan totalStudyTime = TimeSpan.Zero;
+    private TimeSpan totalBreakTime = TimeSpan.Zero;
+    
+    // Active session tracking
+    private PomodoroSession? _activeSession;
+    
+    // Progress ring calculations
+    private double circumference = 2 * Math.PI * 52; // radius = 52 (updated for smaller ring)
+    private double strokeDashoffset => circumference - (progressPercentage * circumference / 100);
+    private double progressPercentage => GetCurrentDuration() > 0 ? (double)totalSeconds / GetCurrentDuration() * 100 : 0;
+    
+    // Computed properties
+    private bool IsLongBreakDue => completedWorkSessions > 0 && settings != null && completedWorkSessions % settings.SessionsUntilLongBreak == 0;
+    
+    protected override async Task OnInitializedAsync()
+    {
+        // First, try to load settings from backend
+        try
+        {
+            await LoadSettings();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Could not load settings from backend: {ex.Message}");
+            // Initialize with default settings if backend fails
+            settings = new PomodoroSettings
+            {
+                WorkDurationMinutes = 25,
+                ShortBreakMinutes = 5,
+                LongBreakMinutes = 15,
+                SessionsUntilLongBreak = 4,
+                AutoStartBreaks = true,
+                AutoStartWork = true,
+                PlaySounds = true,
+                ShowNotifications = true
+            };
+        }
+        
+        // Load timer state from localStorage (this will use the loaded settings)
+        await LoadTimerState();
+        
+        StateHasChanged();
+    }
+    
+    public void Dispose()
+    {
+        cancellationToken?.Cancel();
+    }
+    
+    private void ResetToWorkPhase()
+    {
+        currentPhase = PomodoroPhase.Work;
+        totalSeconds = 0;
+        minutes = settings?.WorkDurationMinutes ?? 25;
+        seconds = 0;
+        isRunning = false;
+        isPaused = false;
+        cancellationToken?.Cancel();
+    }
+    
+    private int GetCurrentDuration()
+    {
+        if (settings == null) return 25 * 60; // Default 25 minutes
+        
+        var duration = currentPhase switch
+        {
+            PomodoroPhase.Work => settings.WorkDurationMinutes * 60,
+            PomodoroPhase.ShortBreak => settings.ShortBreakMinutes * 60,
+            PomodoroPhase.LongBreak => settings.LongBreakMinutes * 60,
+            _ => settings.WorkDurationMinutes * 60
+        };
+        
+        Console.WriteLine($"GetCurrentDuration - Phase: {currentPhase}, Duration: {duration} seconds ({duration/60} minutes)");
+        return duration;
+    }
+    
+    private string GetPhaseIcon()
+    {
+        return currentPhase switch
+        {
+            PomodoroPhase.Work => "💼",
+            PomodoroPhase.ShortBreak => "☕",
+            PomodoroPhase.LongBreak => "🌴",
+            _ => "💼"
+        };
+    }
+    
+    private string GetPhaseText()
+    {
+        return currentPhase switch
+        {
+            PomodoroPhase.Work => "Focus Time",
+            PomodoroPhase.ShortBreak => "Short Break",
+            PomodoroPhase.LongBreak => "Long Break",
+            _ => "Focus Time"
+        };
+    }
+    
+    private string GetProgressClass()
+    {
+        return currentPhase switch
+        {
+            PomodoroPhase.Work => "work",
+            PomodoroPhase.ShortBreak => "short-break",
+            PomodoroPhase.LongBreak => "long-break",
+            _ => "work"
+        };
+    }
+    
+    private async Task StartTimer()
+    {
+        if (isRunning) return;
+        
+        isRunning = true;
+        isPaused = false;
+        cancellationToken = new CancellationTokenSource();
+        
+        // Create or update session in backend
+        try
+        {
+            if (_activeSession == null)
+            {
+                _activeSession = await PomodoroService.CreateSessionAsync(new CreatePomodoroSessionRequest
+                {
+                    WorkDurationMinutes = settings?.WorkDurationMinutes ?? 25,
+                    ShortBreakMinutes = settings?.ShortBreakMinutes ?? 5,
+                    LongBreakMinutes = settings?.LongBreakMinutes ?? 15,
+                    SessionsUntilLongBreak = settings?.SessionsUntilLongBreak ?? 4
+                });
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating/updating session: {ex.Message}");
+        }
+        
+        try
+        {
+            var duration = GetCurrentDuration();
+            while (!cancellationToken.Token.IsCancellationRequested && totalSeconds < duration)
+            {
+                await Task.Delay(1000, cancellationToken.Token);
+                totalSeconds++;
+                
+                var remainingSeconds = duration - totalSeconds;
+                minutes = remainingSeconds / 60;
+                seconds = remainingSeconds % 60;
+                
+                await InvokeAsync(StateHasChanged);
+            }
+            
+            if (!cancellationToken.Token.IsCancellationRequested)
+            {
+                await OnTimerComplete();
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Timer was cancelled, do nothing
+        }
+    }
+    
+    private async Task PauseTimer()
+    {
+        isRunning = false;
+        isPaused = true;
+        cancellationToken?.Cancel();
+        
+        // Update session in backend
+        if (_activeSession != null)
+        {
+            try
+            {
+                await PomodoroService.UpdateSessionAsync(_activeSession.Id, new UpdatePomodoroSessionRequest
+                {
+                    IsPaused = true,
+                    TotalStudyTimeMinutes = (int)totalStudyTime.TotalMinutes,
+                    TotalBreakTimeMinutes = (int)totalBreakTime.TotalMinutes
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error updating session on pause: {ex.Message}");
+            }
+        }
+    }
+    
+    private async Task StopTimer()
+    {
+        isRunning = false;
+        isPaused = false;
+        cancellationToken?.Cancel();
+        
+        // Complete session in backend
+        if (_activeSession != null)
+        {
+            try
+            {
+                await PomodoroService.CompleteSessionAsync(_activeSession.Id);
+                _activeSession = null;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error completing session: {ex.Message}");
+            }
+        }
+        
+        // Save current state to localStorage
+        await SaveTimerState();
+        StateHasChanged();
+    }
+    
+    private async Task ResetSession()
+    {
+        await StopTimer();
+        completedWorkSessions = 0;
+        totalStudyTime = TimeSpan.Zero;
+        totalBreakTime = TimeSpan.Zero;
+        _activeSession = null;
+        await SaveTimerState();
+        StateHasChanged();
+    }
+    
+    private async Task OnTimerComplete()
+    {
+        isRunning = false;
+        
+        // Track completed time
+        var completedDuration = TimeSpan.FromSeconds(GetCurrentDuration());
+        switch (currentPhase)
+        {
+            case PomodoroPhase.Work:
+                totalStudyTime = totalStudyTime.Add(completedDuration);
+                break;
+            case PomodoroPhase.ShortBreak:
+            case PomodoroPhase.LongBreak:
+                totalBreakTime = totalBreakTime.Add(completedDuration);
+                break;
+        }
+        
+        // Play notification sound
+        if (settings?.PlaySounds == true)
+        {
+            await JSRuntime.InvokeVoidAsync("playNotificationSound");
+        }
+        
+        // Show browser notification
+        if (settings?.ShowNotifications == true)
+        {
+            await JSRuntime.InvokeVoidAsync("showNotification", GetPhaseText(), "Time's up! Ready for the next phase?");
+        }
+        
+        // Transition to next phase
+        switch (currentPhase)
+        {
+            case PomodoroPhase.Work:
+                completedWorkSessions++;
+                currentPhase = IsLongBreakDue ? PomodoroPhase.LongBreak : PomodoroPhase.ShortBreak;
+                break;
+                
+            case PomodoroPhase.ShortBreak:
+            case PomodoroPhase.LongBreak:
+                currentPhase = PomodoroPhase.Work;
+                break;
+        }
+        
+        // Reset timer for new phase
+        totalSeconds = 0;
+        minutes = GetCurrentDuration() / 60;
+        seconds = 0;
+        
+        // Save state including total time tracking
+        await SaveTimerState();
+        
+        // Update backend with total time tracking
+        if (_activeSession != null)
+        {
+            try
+            {
+                await PomodoroService.UpdateSessionAsync(_activeSession.Id, new UpdatePomodoroSessionRequest
+                {
+                    CurrentPhase = currentPhase,
+                    CompletedWorkSessions = completedWorkSessions,
+                    TotalStudyTimeMinutes = (int)totalStudyTime.TotalMinutes,
+                    TotalBreakTimeMinutes = (int)totalBreakTime.TotalMinutes
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error updating session with total time: {ex.Message}");
+            }
+        }
+        
+        // Auto-start next phase if enabled
+        if ((currentPhase == PomodoroPhase.ShortBreak && settings?.AutoStartBreaks == true) ||
+            (currentPhase == PomodoroPhase.LongBreak && settings?.AutoStartBreaks == true) ||
+            (currentPhase == PomodoroPhase.Work && settings?.AutoStartWork == true))
+        {
+            await Task.Delay(2000); // Brief pause before auto-start
+            await StartTimer();
+        }
+        
+        StateHasChanged();
+    }
+    
+    private void ToggleSettings()
+    {
+        if (!showSettings)
+        {
+            // Store original settings when opening
+            originalSettings = settings != null ? new PomodoroSettings
+            {
+                Id = settings.Id,
+                WorkDurationMinutes = settings.WorkDurationMinutes,
+                ShortBreakMinutes = settings.ShortBreakMinutes,
+                LongBreakMinutes = settings.LongBreakMinutes,
+                SessionsUntilLongBreak = settings.SessionsUntilLongBreak,
+                AutoStartBreaks = settings.AutoStartBreaks,
+                AutoStartWork = settings.AutoStartWork,
+                PlaySounds = settings.PlaySounds,
+                ShowNotifications = settings.ShowNotifications,
+                CreatedAt = settings.CreatedAt,
+                UpdatedAt = settings.UpdatedAt
+            } : null;
+        }
+        showSettings = !showSettings;
+    }
+    
+    private async Task UpdateSettings()
+    {
+        if (settings == null) return;
+        
+        try
+        {
+            // Save settings to backend
+            await PomodoroService.UpdateSettingsAsync(settings);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error updating Pomodoro settings: {ex.Message}");
+            // Continue with local settings even if API call fails
+        }
+        
+        // Reset timer if settings change during active session
+        if (isRunning || isPaused)
+        {
+            await StopTimer();
+        }
+        else
+        {
+            ResetToWorkPhase();
+        }
+    }
+    
+    private void ToggleAutoStartBreaks()
+    {
+        if (settings == null) return;
+        
+        settings.AutoStartBreaks = !settings.AutoStartBreaks;
+        StateHasChanged();
+    }
+    
+    private void ToggleAutoStartWork()
+    {
+        if (settings == null) return;
+        
+        settings.AutoStartWork = !settings.AutoStartWork;
+        StateHasChanged();
+    }
+    
+    private async Task LoadSettings()
+    {
+        try
+        {
+            // Always try to load from backend first (database)
+            var loadedSettings = await PomodoroService.GetSettingsAsync();
+            if (loadedSettings != null)
+            {
+                settings = loadedSettings;
+                // Save to localStorage for offline use
+                await LocalStorage.SetItemAsync("pomodoroSettings", loadedSettings);
+                return;
+            }
+            
+            // If backend fails, try localStorage as fallback
+            var localSettings = await LocalStorage.GetItemAsync<PomodoroSettings>("pomodoroSettings");
+            if (localSettings != null)
+            {
+                settings = localSettings;
+                return;
+            }
+            
+            // If both fail, use default settings
+            settings = new PomodoroSettings
+            {
+                WorkDurationMinutes = 25,
+                ShortBreakMinutes = 5,
+                LongBreakMinutes = 15,
+                SessionsUntilLongBreak = 4,
+                AutoStartBreaks = true,
+                AutoStartWork = true,
+                PlaySounds = true,
+                ShowNotifications = true
+            };
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading Pomodoro settings: {ex.Message}");
+            // Use default settings if API call fails
+            settings = new PomodoroSettings
+            {
+                WorkDurationMinutes = 25,
+                ShortBreakMinutes = 5,
+                LongBreakMinutes = 15,
+                SessionsUntilLongBreak = 4,
+                AutoStartBreaks = true,
+                AutoStartWork = true,
+                PlaySounds = true,
+                ShowNotifications = true
+            };
+        }
+    }
+    
+
+    
+    private async Task SaveSettings()
+    {
+        if (settings == null) return;
+        
+        try
+        {
+            // Save to backend (database) first
+            await PomodoroService.UpdateSettingsAsync(settings);
+            
+            // Save to localStorage as backup
+            await LocalStorage.SetItemAsync("pomodoroSettings", settings);
+            
+            // Update timer display with new settings
+            UpdateTimerDisplay();
+            
+            showSettings = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving settings to database: {ex.Message}");
+            // Try to save to localStorage as fallback
+            try
+            {
+                await LocalStorage.SetItemAsync("pomodoroSettings", settings);
+                Console.WriteLine("Settings saved to localStorage as fallback");
+            }
+            catch (Exception localEx)
+            {
+                Console.WriteLine($"Error saving to localStorage: {localEx.Message}");
+            }
+        }
+    }
+    
+    private void CancelSettings()
+    {
+        if (originalSettings != null)
+        {
+            settings = originalSettings;
+        }
+        showSettings = false;
+        StateHasChanged();
+    }
+    
+    private async Task SaveTimerState()
+    {
+        try
+        {
+            var timerState = new
+            {
+                currentPhase = currentPhase,
+                completedWorkSessions = completedWorkSessions,
+                totalSeconds = totalSeconds,
+                isRunning = isRunning,
+                isPaused = isPaused,
+                totalStudyTime = totalStudyTime.TotalSeconds,
+                totalBreakTime = totalBreakTime.TotalSeconds
+            };
+            
+            // Save to localStorage for immediate access
+            await LocalStorage.SetItemAsync("pomodoroTimerState", timerState);
+            
+            // Also try to save to backend if there's an active session
+            if (isRunning || isPaused || totalSeconds > 0)
+            {
+                try
+                {
+                    // Create or update session in backend
+                    if (isRunning && !isPaused)
+                    {
+                        await PomodoroService.CreateSessionAsync(new CreatePomodoroSessionRequest
+                        {
+                            WorkDurationMinutes = settings?.WorkDurationMinutes ?? 25,
+                            ShortBreakMinutes = settings?.ShortBreakMinutes ?? 5,
+                            LongBreakMinutes = settings?.LongBreakMinutes ?? 15,
+                            SessionsUntilLongBreak = settings?.SessionsUntilLongBreak ?? 4
+                        });
+                    }
+                    else if (isPaused && _activeSession != null)
+                    {
+                        await PomodoroService.UpdateSessionAsync(_activeSession.Id, new UpdatePomodoroSessionRequest
+                        {
+                            IsPaused = true,
+                            TotalStudyTimeMinutes = (int)totalStudyTime.TotalMinutes,
+                            TotalBreakTimeMinutes = (int)totalBreakTime.TotalMinutes
+                        });
+                    }
+                }
+                catch (Exception backendEx)
+                {
+                    Console.WriteLine($"Error saving timer state to backend: {backendEx.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving timer state: {ex.Message}");
+        }
+    }
+    
+    private async Task LoadTimerState()
+    {
+        try
+        {
+            // First try to load from backend (database)
+            try
+            {
+                var activeSession = await PomodoroService.GetActiveSessionAsync();
+                if (activeSession != null)
+                {
+                    // Store the active session
+                    _activeSession = activeSession;
+                    
+                    // Restore from backend session
+                    currentPhase = activeSession.CurrentPhase;
+                    completedWorkSessions = activeSession.CompletedWorkSessions;
+                    totalSeconds = activeSession.IsPaused ? 0 : (int)(DateTime.UtcNow - activeSession.StartedAt).TotalSeconds;
+                    isRunning = activeSession.IsActive && !activeSession.IsPaused;
+                    isPaused = activeSession.IsPaused;
+                    
+                    // Restore total time tracking
+                    totalStudyTime = TimeSpan.FromMinutes(activeSession.TotalStudyTimeMinutes);
+                    totalBreakTime = TimeSpan.FromMinutes(activeSession.TotalBreakTimeMinutes);
+                    
+                    // Update display based on current state
+                    UpdateTimerDisplay();
+                    
+                    // If timer was running, restart it
+                    if (isRunning && !isPaused)
+                    {
+                        await StartTimer();
+                    }
+                    return;
+                }
+            }
+            catch (Exception backendEx)
+            {
+                Console.WriteLine($"Error loading from backend: {backendEx.Message}");
+            }
+            
+            // Fallback to localStorage
+            try
+            {
+                var timerState = await LocalStorage.GetItemAsync<dynamic>("pomodoroTimerState");
+                if (timerState != null)
+                {
+                    Console.WriteLine($"Loading from localStorage: {timerState}");
+                    
+                    // Restore timer state from localStorage
+                    currentPhase = (PomodoroPhase)(int)timerState.currentPhase;
+                    completedWorkSessions = (int)timerState.completedWorkSessions;
+                    totalSeconds = (int)timerState.totalSeconds;
+                    isRunning = (bool)timerState.isRunning;
+                    isPaused = (bool)timerState.isPaused;
+                    totalStudyTime = TimeSpan.FromSeconds((double)timerState.totalStudyTime);
+                    totalBreakTime = TimeSpan.FromSeconds((double)timerState.totalBreakTime);
+                    
+                    Console.WriteLine($"Restored state - Phase: {currentPhase}, Sessions: {completedWorkSessions}, TotalSec: {totalSeconds}");
+                    
+                    // Update display based on current state
+                    UpdateTimerDisplay();
+                    
+                    // If timer was running, restart it
+                    if (isRunning && !isPaused)
+                    {
+                        await StartTimer();
+                    }
+                    return;
+                }
+            }
+            catch (Exception localEx)
+            {
+                Console.WriteLine($"Error loading from localStorage: {localEx.Message}");
+            }
+            
+            // If both fail, reset to work phase
+            Console.WriteLine("No timer state found, resetting to work phase");
+            ResetToWorkPhase();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading timer state: {ex.Message}");
+            ResetToWorkPhase();
+        }
+    }
+    
+    private string FormatTimeSpan(TimeSpan timeSpan)
+    {
+        return $"{(int)timeSpan.TotalHours:D2}:{timeSpan.Minutes:D2}:{timeSpan.Seconds:D2}";
+    }
+    
+    private void UpdateTimerDisplay()
+    {
+        // Update timer display based on current phase and settings
+        var duration = GetCurrentDuration();
+        var remainingSeconds = duration - totalSeconds;
+        
+        // Ensure we don't go negative
+        if (remainingSeconds < 0) remainingSeconds = 0;
+        
+        minutes = remainingSeconds / 60;
+        seconds = remainingSeconds % 60;
+        
+        Console.WriteLine($"UpdateTimerDisplay - Phase: {currentPhase}, Duration: {duration}, TotalSec: {totalSeconds}, Remaining: {remainingSeconds}");
+    }
+    
+    private async Task OnSettingsChanged()
+    {
+        // Update timer display when settings change
+        UpdateTimerDisplay();
+        
+        // Save settings immediately when changed
+        if (settings != null)
+        {
+            try
+            {
+                await PomodoroService.UpdateSettingsAsync(settings);
+                // Also save to localStorage as backup
+                await LocalStorage.SetItemAsync("pomodoroSettings", settings);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error saving settings: {ex.Message}");
+            }
+        }
+        
+        StateHasChanged();
+    }
+    
+    private async Task ClearLocalStorage()
+    {
+        try
+        {
+            await LocalStorage.RemoveItemAsync("pomodoroTimerState");
+            await LocalStorage.RemoveItemAsync("pomodoroSettings");
+            Console.WriteLine("LocalStorage cleared");
+            
+            // Reset to default state
+            ResetToWorkPhase();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error clearing localStorage: {ex.Message}");
+        }
+    }
+}

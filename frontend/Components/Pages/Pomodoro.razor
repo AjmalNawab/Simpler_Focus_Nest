@@ -1,0 +1,41 @@
+@page "/pomodoro"
+@using FocusNest.Components.Models
+@using FocusNest.Components.Services
+@inject PomodoroService PomodoroService
+
+<PageTitle>Pomodoro Timer - FocusNest</PageTitle>
+
+<div class="pomodoro-page">
+    <div class="container-fluid h-100">
+        <div class="row h-100">
+            <div class="col-12 d-flex justify-content-center align-items-center">
+                <div class="pomodoro-wrapper">
+                    <PomodoroTimer />
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.pomodoro-page {
+    height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pomodoro-wrapper {
+    max-width: 500px;
+    width: 100%;
+    padding: 20px;
+}
+
+/* Override the embedded component styles for full-page display */
+.pomodoro-wrapper .pomodoro-container {
+    margin: 0;
+    max-width: none;
+    width: 100%;
+}
+</style>

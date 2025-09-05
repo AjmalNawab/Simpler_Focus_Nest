@@ -16,6 +16,8 @@ namespace backend
         public DbSet<QuestionAnswer> QuestionAnswers { get; set; }
         public DbSet<QuizAttempt> QuizAttempts { get; set; }
         public DbSet<AttemptAnswer> AttemptAnswers { get; set; }
+        public DbSet<PomodoroSession> PomodoroSessions { get; set; }
+        public DbSet<PomodoroSettings> PomodoroSettings { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -171,6 +173,54 @@ namespace backend
                 entity.HasOne(a => a.Question)
                     .WithMany()
                     .HasForeignKey(a => a.QuestionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Pomodoro entities configuration
+            modelBuilder.Entity<PomodoroSession>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.StartedAt).IsRequired();
+                entity.Property(e => e.CurrentPhase).IsRequired();
+                entity.Property(e => e.WorkDurationMinutes).IsRequired();
+                entity.Property(e => e.ShortBreakMinutes).IsRequired();
+                entity.Property(e => e.LongBreakMinutes).IsRequired();
+                entity.Property(e => e.SessionsUntilLongBreak).IsRequired();
+                entity.Property(e => e.CompletedWorkSessions).IsRequired();
+                entity.Property(e => e.IsActive).IsRequired();
+                entity.Property(e => e.IsPaused).IsRequired();
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.StartedAt);
+                entity.HasIndex(e => e.IsActive);
+                
+                // Relationship with User
+                entity.HasOne(p => p.User)
+                    .WithMany()
+                    .HasForeignKey(p => p.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<PomodoroSettings>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.WorkDurationMinutes).IsRequired();
+                entity.Property(e => e.ShortBreakMinutes).IsRequired();
+                entity.Property(e => e.LongBreakMinutes).IsRequired();
+                entity.Property(e => e.SessionsUntilLongBreak).IsRequired();
+                entity.Property(e => e.AutoStartBreaks).IsRequired();
+                entity.Property(e => e.AutoStartWork).IsRequired();
+                entity.Property(e => e.PlaySounds).IsRequired();
+                entity.Property(e => e.ShowNotifications).IsRequired();
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.Property(e => e.UpdatedAt).IsRequired();
+                entity.HasIndex(e => e.UserId).IsUnique();
+                
+                // Relationship with User
+                entity.HasOne(s => s.User)
+                    .WithMany()
+                    .HasForeignKey(s => s.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

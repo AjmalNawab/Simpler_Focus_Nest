@@ -86,6 +86,115 @@ namespace backend.Migrations
                     b.ToTable("AttemptAnswers");
                 });
 
+            modelBuilder.Entity("backend.Models.PomodoroSession", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CompletedWorkSessions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CurrentPhase")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsPaused")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LongBreakMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("PausedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeSpan?>("PausedDuration")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SessionsUntilLongBreak")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ShortBreakMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TotalBreakTimeMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TotalStudyTimeMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WorkDurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PomodoroSessions");
+                });
+
+            modelBuilder.Entity("backend.Models.PomodoroSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AutoStartBreaks")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("AutoStartWork")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LongBreakMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PlaySounds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SessionsUntilLongBreak")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ShortBreakMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("ShowNotifications")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("WorkDurationMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("PomodoroSettings");
+                });
+
             modelBuilder.Entity("backend.Models.Question", b =>
                 {
                     b.Property<int>("Id")
@@ -365,6 +474,28 @@ namespace backend.Migrations
                     b.Navigation("Question");
 
                     b.Navigation("QuizAttempt");
+                });
+
+            modelBuilder.Entity("backend.Models.PomodoroSession", b =>
+                {
+                    b.HasOne("backend.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("backend.Models.PomodoroSettings", b =>
+                {
+                    b.HasOne("backend.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("backend.Models.Question", b =>
