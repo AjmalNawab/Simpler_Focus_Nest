@@ -3,6 +3,7 @@
 @inject IJSRuntime JSRuntime
 @inject PomodoroService PomodoroService
 @inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject AuthService AuthService
 
 <style>
 .pomodoro-container {
@@ -484,41 +485,47 @@
     
     <!-- Settings Panel -->
     <div class="settings-panel @(showSettings ? "show" : "")">
-        <div class="settings-row">
-            <span class="settings-label">Work Duration (min)</span>
-            <input type="number" class="settings-input" @bind="settings!.WorkDurationMinutes" 
-                   min="1" max="120" @bind:event="onchange" @bind:after="OnSettingsChanged" />
-        </div>
+        @if (settings != null)
+        {
+            <div class="settings-row">
+                <span class="settings-label">Work Duration (min)</span>
+                <input type="number" class="settings-input" @bind="settings.WorkDurationMinutes" 
+                       min="1" max="120" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+            </div>
+            
+            <div class="settings-row">
+                <span class="settings-label">Short Break (min)</span>
+                <input type="number" class="settings-input" @bind="settings.ShortBreakMinutes" 
+                       min="1" max="60" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+            </div>
+            
+            <div class="settings-row">
+                <span class="settings-label">Long Break (min)</span>
+                <input type="number" class="settings-input" @bind="settings.LongBreakMinutes" 
+                       min="1" max="120" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+            </div>
+            
+            <div class="settings-row">
+                <span class="settings-label">Sessions Until Long Break</span>
+                <input type="number" class="settings-input" @bind="settings.SessionsUntilLongBreak" 
+                       min="1" max="10" @bind:event="onchange" @bind:after="OnSettingsChanged" />
+            </div>
+        }
         
-        <div class="settings-row">
-            <span class="settings-label">Short Break (min)</span>
-            <input type="number" class="settings-input" @bind="settings!.ShortBreakMinutes" 
-                   min="1" max="60" @bind:event="onchange" @bind:after="OnSettingsChanged" />
-        </div>
-        
-        <div class="settings-row">
-            <span class="settings-label">Long Break (min)</span>
-            <input type="number" class="settings-input" @bind="settings!.LongBreakMinutes" 
-                   min="1" max="120" @bind:event="onchange" @bind:after="OnSettingsChanged" />
-        </div>
-        
-        <div class="settings-row">
-            <span class="settings-label">Sessions Until Long Break</span>
-            <input type="number" class="settings-input" @bind="settings!.SessionsUntilLongBreak" 
-                   min="1" max="10" @bind:event="onchange" @bind:after="OnSettingsChanged" />
-        </div>
-        
-        <div class="settings-row">
-            <span class="settings-label">Auto-Start Breaks</span>
-            <div class="settings-toggle-switch @(settings?.AutoStartBreaks == true ? "active" : "")" 
-                 @onclick="ToggleAutoStartBreaks"></div>
-        </div>
-        
-        <div class="settings-row">
-            <span class="settings-label">Auto-Start Work</span>
-            <div class="settings-toggle-switch @(settings?.AutoStartWork == true ? "active" : "")" 
-                 @onclick="ToggleAutoStartWork"></div>
-        </div>
+        @if (settings != null)
+        {
+            <div class="settings-row">
+                <span class="settings-label">Auto-Start Breaks</span>
+                <div class="settings-toggle-switch @(settings.AutoStartBreaks ? "active" : "")" 
+                     @onclick="ToggleAutoStartBreaks"></div>
+            </div>
+            
+            <div class="settings-row">
+                <span class="settings-label">Auto-Start Work</span>
+                <div class="settings-toggle-switch @(settings.AutoStartWork ? "active" : "")" 
+                     @onclick="ToggleAutoStartWork"></div>
+            </div>
+        }
         
         <div class="auto-start-info">
             Auto-start features automatically begin the next phase when the current timer completes.
@@ -552,6 +559,19 @@
     private PomodoroSettings? originalSettings; // For cancel functionality
     private bool showSettings = false;
     
+    // Initialize with default settings to prevent null reference issues
+    private PomodoroSettings GetDefaultSettings() => new PomodoroSettings
+    {
+        WorkDurationMinutes = 25,
+        ShortBreakMinutes = 5,
+        LongBreakMinutes = 15,
+        SessionsUntilLongBreak = 4,
+        AutoStartBreaks = true,
+        AutoStartWork = true,
+        PlaySounds = true,
+        ShowNotifications = true
+    };
+    
     // Time tracking
     private TimeSpan totalStudyTime = TimeSpan.Zero;
     private TimeSpan totalBreakTime = TimeSpan.Zero;
@@ -569,26 +589,31 @@
     
     protected override async Task OnInitializedAsync()
     {
-        // First, try to load settings from backend
-        try
+        // Initialize with default settings first to prevent null reference issues
+        settings = GetDefaultSettings();
+        
+        // Check if user is authenticated before trying to load from backend
+        var isAuthenticated = await AuthService.IsAuthenticatedAsync();
+        
+        if (isAuthenticated)
         {
-            await LoadSettings();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Could not load settings from backend: {ex.Message}");
-            // Initialize with default settings if backend fails
-            settings = new PomodoroSettings
+            // User is authenticated, try to load settings from backend
+            try
             {
-                WorkDurationMinutes = 25,
-                ShortBreakMinutes = 5,
-                LongBreakMinutes = 15,
-                SessionsUntilLongBreak = 4,
-                AutoStartBreaks = true,
-                AutoStartWork = true,
-                PlaySounds = true,
-                ShowNotifications = true
-            };
+                await LoadSettings();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Could not load settings from backend: {ex.Message}");
+                // Fall back to localStorage or default settings
+                await LoadSettingsFromLocalStorage();
+            }
+        }
+        else
+        {
+            // User not authenticated, load from localStorage or use defaults
+            Console.WriteLine("User not authenticated, loading settings from localStorage");
+            await LoadSettingsFromLocalStorage();
         }
         
         // Load timer state from localStorage (this will use the loaded settings)
@@ -938,6 +963,21 @@
             }
             
             // If backend fails, try localStorage as fallback
+            await LoadSettingsFromLocalStorage();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading Pomodoro settings: {ex.Message}");
+            // Use default settings if API call fails
+            await LoadSettingsFromLocalStorage();
+        }
+    }
+    
+    private async Task LoadSettingsFromLocalStorage()
+    {
+        try
+        {
+            // Try localStorage as fallback
             var localSettings = await LocalStorage.GetItemAsync<PomodoroSettings>("pomodoroSettings");
             if (localSettings != null)
             {
@@ -945,7 +985,7 @@
                 return;
             }
             
-            // If both fail, use default settings
+            // If localStorage fails, use default settings
             settings = new PomodoroSettings
             {
                 WorkDurationMinutes = 25,
@@ -960,8 +1000,8 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error loading Pomodoro settings: {ex.Message}");
-            // Use default settings if API call fails
+            Console.WriteLine($"Error loading settings from localStorage: {ex.Message}");
+            // Use default settings if everything fails
             settings = new PomodoroSettings
             {
                 WorkDurationMinutes = 25,
@@ -1082,40 +1122,50 @@
     {
         try
         {
-            // First try to load from backend (database)
-            try
+            // Check if user is authenticated before trying to load from backend
+            var isAuthenticated = await AuthService.IsAuthenticatedAsync();
+            
+            if (isAuthenticated)
             {
-                var activeSession = await PomodoroService.GetActiveSessionAsync();
-                if (activeSession != null)
+                // First try to load from backend (database)
+                try
                 {
-                    // Store the active session
-                    _activeSession = activeSession;
-                    
-                    // Restore from backend session
-                    currentPhase = activeSession.CurrentPhase;
-                    completedWorkSessions = activeSession.CompletedWorkSessions;
-                    totalSeconds = activeSession.IsPaused ? 0 : (int)(DateTime.UtcNow - activeSession.StartedAt).TotalSeconds;
-                    isRunning = activeSession.IsActive && !activeSession.IsPaused;
-                    isPaused = activeSession.IsPaused;
-                    
-                    // Restore total time tracking
-                    totalStudyTime = TimeSpan.FromMinutes(activeSession.TotalStudyTimeMinutes);
-                    totalBreakTime = TimeSpan.FromMinutes(activeSession.TotalBreakTimeMinutes);
-                    
-                    // Update display based on current state
-                    UpdateTimerDisplay();
-                    
-                    // If timer was running, restart it
-                    if (isRunning && !isPaused)
+                    var activeSession = await PomodoroService.GetActiveSessionAsync();
+                    if (activeSession != null)
                     {
-                        await StartTimer();
+                        // Store the active session
+                        _activeSession = activeSession;
+                        
+                        // Restore from backend session
+                        currentPhase = activeSession.CurrentPhase;
+                        completedWorkSessions = activeSession.CompletedWorkSessions;
+                        totalSeconds = activeSession.IsPaused ? 0 : (int)(DateTime.UtcNow - activeSession.StartedAt).TotalSeconds;
+                        isRunning = activeSession.IsActive && !activeSession.IsPaused;
+                        isPaused = activeSession.IsPaused;
+                        
+                        // Restore total time tracking
+                        totalStudyTime = TimeSpan.FromMinutes(activeSession.TotalStudyTimeMinutes);
+                        totalBreakTime = TimeSpan.FromMinutes(activeSession.TotalBreakTimeMinutes);
+                        
+                        // Update display based on current state
+                        UpdateTimerDisplay();
+                        
+                        // If timer was running, restart it
+                        if (isRunning && !isPaused)
+                        {
+                            await StartTimer();
+                        }
+                        return;
                     }
-                    return;
+                }
+                catch (Exception backendEx)
+                {
+                    Console.WriteLine($"Error loading from backend: {backendEx.Message}");
                 }
             }
-            catch (Exception backendEx)
+            else
             {
-                Console.WriteLine($"Error loading from backend: {backendEx.Message}");
+                Console.WriteLine("User not authenticated, loading timer state from localStorage only");
             }
             
             // Fallback to localStorage

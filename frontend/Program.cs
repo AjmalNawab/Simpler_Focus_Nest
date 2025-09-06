@@ -13,11 +13,11 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 builder.Services.AddBlazoredLocalStorage();
 
 // Configure HTTP clients
-builder.Services.AddScoped<HttpClient>(sp => new HttpClient { BaseAddress = new Uri("http://localhost:5000/") });
+builder.Services.AddScoped<HttpClient>(sp => new HttpClient { BaseAddress = new Uri("http://localhost:3002/") });
 builder.Services.AddScoped<AuthenticatedHttpClient>(sp => 
 {
     var httpClient = new AuthenticatedHttpClient(sp.GetRequiredService<ILocalStorageService>());
-    httpClient.BaseAddress = new Uri("http://localhost:5000/");
+    httpClient.BaseAddress = new Uri("http://localhost:3002/");
     return httpClient;
 });
 
@@ -26,6 +26,9 @@ builder.Services.AddScoped<IFlashCardService, FlashCardService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IQuizService, QuizService>();
 builder.Services.AddScoped<PomodoroService>();
+builder.Services.AddScoped<MusicService>();
+builder.Services.AddScoped<NoteService>();
+builder.Services.AddScoped<ThemeService>();
 
 Console.WriteLine("Starting FocusNest application...");
 

@@ -579,12 +579,6 @@
                         </button>
                     </div>
 
-                    <div class="nav-item">
-                        <button class="nav-link toggle-button" @onclick="ToggleMusic">
-                            <span class="nav-icon">🎧</span>
-                            <span class="nav-text">@(showMusic ? "Hide Music Player" : "Show Music Player")</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Embedded Components -->
@@ -596,12 +590,6 @@
                     </div>
                 }
 
-                @if (showMusic)
-                {
-                    <div class="embedded-component">
-                        <Music />
-                    </div>
-                }
             }
             else
             {
@@ -662,7 +650,6 @@
 
     // Component visibility toggles
     private bool showPomodoro = false;
-    private bool showMusic = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -711,10 +698,6 @@
         showPomodoro = !showPomodoro;
     }
 
-    private void ToggleMusic()
-    {
-        showMusic = !showMusic;
-    }
 
     private void ToggleTheme()
     {

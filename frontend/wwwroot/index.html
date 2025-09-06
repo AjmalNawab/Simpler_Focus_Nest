@@ -82,8 +82,11 @@
     </div>
     <script src="_framework/blazor.webassembly.js"></script>
     <script src="lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/config.js"></script>
     <script src="js/home-animations.js"></script>
     <script src="js/pomodoro.js"></script>
+    <script src="js/music-player.js"></script>
+    <script src="js/youtube-player.js"></script>
     <script>
       window.addEventListener("load", function () {
         // Hide loading after a reasonable timeout
@@ -94,6 +97,13 @@
           }
         }, 5000);
       });
+
+      // Get YouTube API key from configuration
+      window.getYouTubeApiKey = function () {
+        return window.FocusNestConfig
+          ? window.FocusNestConfig.youtubeApiKey
+          : null;
+      };
 
       // Global alert function for Blazor components
       window.showAlert = function (title, message, type) {
@@ -125,6 +135,21 @@
             alertDiv.remove();
           }
         }, 5000);
+      };
+
+      // Rich text editor functions
+      window.setFontSize = function (element, fontSize) {
+        if (element && element.style) {
+          element.style.fontSize = fontSize + "px";
+        }
+      };
+
+      window.execCommand = function (command, showUI, value) {
+        document.execCommand(command, showUI, value);
+      };
+
+      window.getElementInnerHTML = function (element) {
+        return element.innerHTML;
       };
     </script>
   </body>

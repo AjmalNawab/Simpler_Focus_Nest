@@ -1,5 +1,6 @@
 @using FocusNest.Components.Services
 @inject AuthService AuthService
+@inject ThemeService ThemeService
 
 <style>
 .app-header {
@@ -22,6 +23,18 @@
   animation: gradientShift 8s ease-in-out infinite, headerGlow 4s ease-in-out infinite alternate;
   position: relative;
   overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+/* Dark mode header styles */
+.dark-theme .app-header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #533483 75%, #e94560 100%);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 8px 16px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .app-header::before {
@@ -258,6 +271,42 @@
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
 }
 
+/* Dark mode button styles */
+.dark-theme .project-brand {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark-theme .project-brand:hover {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.4),
+    0 8px 20px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.dark-theme .settings-btn,
+.dark-theme .theme-toggle-btn {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 8px 25px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.dark-theme .settings-btn:hover,
+.dark-theme .theme-toggle-btn:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+  box-shadow: 
+    0 15px 35px rgba(0, 0, 0, 0.4),
+    0 8px 20px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
+    0 0 30px rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
 /* Responsive Design */
 @@media (max-width: 768px) {
   .header-container {
@@ -314,8 +363,8 @@
        
             
             <!-- Theme Toggle Button -->
-            <button class="theme-toggle-btn @(isDarkTheme ? "active" : "")" @onclick="ToggleTheme" title="Toggle Theme">
-                <span class="theme-icon">@(isDarkTheme ? "☀️" : "🌙")</span>
+            <button class="theme-toggle-btn @(ThemeService.IsDarkMode ? "active" : "")" @onclick="ToggleTheme" title="Toggle Theme">
+                <span class="theme-icon">@(ThemeService.IsDarkMode ? "☀️" : "🌙")</span>
             </button>
                  <!-- Settings Button -->
             <button class="settings-btn" @onclick="OpenSettings" title="Settings">
@@ -326,7 +375,16 @@
 </header>
 
 @code {
-    private bool isDarkTheme = false;
+    protected override async Task OnInitializedAsync()
+    {
+        await ThemeService.InitializeAsync();
+        ThemeService.ThemeChanged += OnThemeChanged;
+    }
+
+    private void OnThemeChanged(bool isDark)
+    {
+        StateHasChanged();
+    }
 
     private void OpenSettings()
     {
@@ -335,13 +393,14 @@
         Console.WriteLine("Settings clicked");
     }
 
-    private void ToggleTheme()
+    private async Task ToggleTheme()
     {
-        isDarkTheme = !isDarkTheme;
-        // TODO: Implement actual theme switching logic
-        // You might need to use JS interop to update CSS variables or localStorage
-        Console.WriteLine($"Theme toggled to: {(isDarkTheme ? "Dark" : "Light")}");
-        StateHasChanged();
+        await ThemeService.ToggleThemeAsync();
+    }
+
+    public void Dispose()
+    {
+        ThemeService.ThemeChanged -= OnThemeChanged;
     }
 }
 

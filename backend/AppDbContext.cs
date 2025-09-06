@@ -18,6 +18,8 @@ namespace backend
         public DbSet<AttemptAnswer> AttemptAnswers { get; set; }
         public DbSet<PomodoroSession> PomodoroSessions { get; set; }
         public DbSet<PomodoroSettings> PomodoroSettings { get; set; }
+        public DbSet<Song> Songs { get; set; }
+        public DbSet<Note> Notes { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -221,6 +223,55 @@ namespace backend
                 entity.HasOne(s => s.User)
                     .WithMany()
                     .HasForeignKey(s => s.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Song>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+                entity.Property(e => e.Artist).IsRequired().HasMaxLength(100);
+                entity.Property(e => e.FileName).IsRequired().HasMaxLength(255);
+                entity.Property(e => e.FilePath).IsRequired().HasMaxLength(500);
+                entity.Property(e => e.FileSizeBytes).IsRequired();
+                entity.Property(e => e.Duration).IsRequired();
+                entity.Property(e => e.Genre).HasMaxLength(50);
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.Property(e => e.UpdatedAt).IsRequired();
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.Title);
+                entity.HasIndex(e => e.Artist);
+                entity.HasIndex(e => e.Genre);
+                
+                // Relationship with User
+                entity.HasOne(s => s.User)
+                    .WithMany()
+                    .HasForeignKey(s => s.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Note>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Title).IsRequired().HasMaxLength(200);
+                entity.Property(e => e.Content).IsRequired();
+                entity.Property(e => e.ContentType).IsRequired().HasMaxLength(50);
+                entity.Property(e => e.UserId).IsRequired();
+                entity.Property(e => e.CreatedAt).IsRequired();
+                entity.Property(e => e.UpdatedAt).IsRequired();
+                entity.Property(e => e.IsPinned).IsRequired();
+                entity.Property(e => e.FontSize).IsRequired();
+                entity.Property(e => e.Tags).HasMaxLength(500);
+                entity.HasIndex(e => e.UserId);
+                entity.HasIndex(e => e.CreatedAt);
+                entity.HasIndex(e => e.UpdatedAt);
+                entity.HasIndex(e => e.IsPinned);
+                
+                // Relationship with User
+                entity.HasOne(n => n.User)
+                    .WithMany()
+                    .HasForeignKey(n => n.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }
