@@ -13,8 +13,13 @@
         background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
         border-radius: 15px;
         padding: 20px;
+        margin: 10px;
         color: white;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
     }
 
     .player-header {
@@ -54,8 +59,8 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 15px;
-        margin: 20px 0;
+        gap: 12px;
+        margin: 15px 0;
     }
 
     .control-btn {
@@ -86,7 +91,7 @@
     }
 
     .progress-container {
-        margin: 20px 0;
+        margin: 15px 0;
     }
 
     .progress-bar {
@@ -117,7 +122,7 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        margin: 15px 0;
+        margin: 12px 0;
     }
 
     .volume-slider {
@@ -132,17 +137,21 @@
     .song-list {
         max-height: 300px;
         overflow-y: auto;
-        margin-top: 20px;
+        margin: 20px 0;
+        padding: 15px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .song-item {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 10px;
-        margin: 5px 0;
+        padding: 8px;
+        margin: 3px 0;
         background: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+        border-radius: 6px;
         cursor: pointer;
         transition: all 0.3s ease;
     }
@@ -189,15 +198,167 @@
     }
 
     .upload-section {
-        margin: 20px 0;
+        margin: 15px 0;
+        padding: 18px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        border-radius: 12px;
+        border: 2px dashed rgba(52, 152, 219, 0.3);
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .upload-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+        transition: left 0.6s ease;
+    }
+
+    .upload-section:hover::before {
+        left: 100%;
+    }
+
+    .upload-section:hover {
+        border-color: rgba(52, 152, 219, 0.5);
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.05));
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.2);
+    }
+
+    .upload-title {
+        color: #ecf0f1;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .upload-icon {
+        font-size: 1.5rem;
+        color: #3498db;
+    }
+
+    .file-input-wrapper {
+        position: relative;
+        display: inline-block;
+        margin: 15px 0;
+    }
+
+    .file-input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .file-input-button {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .file-input-button:hover {
+        background: linear-gradient(135deg, #2980b9, #1f4e79);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    }
+
+    .file-input-button:active {
+        transform: translateY(0);
+    }
+
+    .upload-form {
+        margin-top: 15px;
         padding: 15px;
         background: rgba(255, 255, 255, 0.05);
         border-radius: 10px;
-        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .form-row {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+    }
+
+    .form-input {
+        flex: 1;
+        min-width: 200px;
+        padding: 12px 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #3498db;
+        background: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+    }
+
+    .form-input::placeholder {
+        color: #bdc3c7;
+    }
+
+    .upload-submit-btn {
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+        border: none;
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+    }
+
+    .upload-submit-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, #2ecc71, #27ae60);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+    }
+
+    .upload-submit-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
     }
 
     .search-section {
         margin: 20px 0;
+        padding: 18px;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .search-container {
@@ -242,11 +403,28 @@
     }
 
     .external-search-section {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.05));
+        border-radius: 12px;
         padding: 15px;
         margin: 15px 0;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(52, 152, 219, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .external-search-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
+        transition: left 0.8s ease;
+    }
+
+    .external-search-section:hover::before {
+        left: 100%;
     }
 
     .external-search-section h6 {
@@ -405,11 +583,28 @@
     }
 
     .external-results-section {
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.05));
+        border-radius: 12px;
         padding: 15px;
         margin: 15px 0;
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(39, 174, 96, 0.2);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .external-results-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(39, 174, 96, 0.1), transparent);
+        transition: left 0.8s ease;
+    }
+
+    .external-results-section:hover::before {
+        left: 100%;
     }
 
     .external-results-section h6 {
@@ -428,10 +623,10 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 12px;
-        margin: 8px 0;
+        padding: 10px;
+        margin: 5px 0;
         background: rgba(255, 255, 255, 0.05);
-        border-radius: 8px;
+        border-radius: 6px;
         cursor: pointer;
         transition: all 0.3s ease;
         border: 1px solid rgba(255, 255, 255, 0.1);
@@ -480,6 +675,61 @@
 
     .toast-notification.info {
         background: linear-gradient(135deg, #3498db, #2980b9);
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .music-player-container {
+            margin: 5px;
+            padding: 15px;
+        }
+
+        .form-row {
+            flex-direction: column;
+        }
+
+        .form-input {
+            min-width: 100%;
+        }
+
+        .search-container {
+            flex-direction: column;
+        }
+
+        .search-input {
+            margin-bottom: 10px;
+        }
+
+        .upload-section {
+            padding: 15px;
+        }
+
+        .search-section {
+            padding: 15px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .music-player-container {
+            margin: 3px;
+            padding: 12px;
+        }
+
+        .player-controls {
+            gap: 8px;
+        }
+
+        .control-btn {
+            width: 40px;
+            height: 40px;
+            font-size: 0.9rem;
+        }
+
+        .play-btn {
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+        }
     }
 </style>
 
@@ -609,23 +859,54 @@ else
 
     <!-- Upload Section -->
     <div class="upload-section">
-        <h5>Upload New Song</h5>
-        <InputFile OnChange="OnFileSelected" accept=".mp3,.wav,.m4a,.aac" />
+        <div class="upload-title">
+            <span class="upload-icon">🎵</span>
+            Upload New Song
+        </div>
+        
+        <div class="file-input-wrapper">
+            <InputFile class="file-input" OnChange="OnFileSelected" accept=".mp3,.wav,.m4a,.aac" />
+            <button class="file-input-button">
+                <span>📁</span>
+                Choose Music File
+            </button>
+        </div>
+        
         @if (selectedFile != null)
         {
-            <div style="margin-top: 10px;">
-                <input type="text" @bind="newSongTitle" placeholder="Song Title" class="search-input" />
-                <input type="text" @bind="newSongArtist" placeholder="Artist" class="search-input" />
-                <input type="text" @bind="newSongGenre" placeholder="Genre (optional)" class="search-input" />
-                <button class="control-btn" @onclick="UploadSong" disabled="@isUploading">
-                    @(isUploading ? "Uploading..." : "Upload")
-                </button>
+            <div class="upload-form">
+                <div class="form-row">
+                    <input type="text" @bind="newSongTitle" placeholder="Song Title" class="form-input" />
+                    <input type="text" @bind="newSongArtist" placeholder="Artist Name" class="form-input" />
+                </div>
+                <div class="form-row">
+                    <input type="text" @bind="newSongGenre" placeholder="Genre (optional)" class="form-input" />
+                    <button class="upload-submit-btn" @onclick="UploadSong" disabled="@isUploading">
+                        @if (isUploading)
+                        {
+                            <span>⏳</span>
+                            <span>Uploading...</span>
+                        }
+                        else
+                        {
+                            <span>⬆️</span>
+                            <span>Upload Song</span>
+                        }
+                    </button>
+                </div>
+                <div style="margin-top: 10px; color: #95a5a6; font-size: 0.8rem;">
+                    Selected: @selectedFile.Name (@(selectedFile.Size / 1024 / 1024):F1 MB)
+                </div>
             </div>
         }
     </div>
 
     <!-- Search Section -->
     <div class="search-section">
+        <h5 style="color: #ecf0f1; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span>🔍</span>
+            Search Your Music Library
+        </h5>
         <div class="search-container">
             <input type="text" @bind="searchQuery" @onkeyup="OnSearch" placeholder="Search songs from your library..." class="search-input" />
             <button class="search-btn" @onclick="OnSearch" title="Search">
@@ -643,22 +924,16 @@ else
                 </button>
             </div>
             <div class="search-sources">
-                <button class="source-btn @(selectedSource == "youtube" ? "active" : "")" @onclick="@(() => SetSearchSource("youtube"))">
+                <button class="source-btn active" disabled>
                     YouTube Music
                 </button>
-                <button class="source-btn @(selectedSource == "soundcloud" ? "active" : "")" @onclick="@(() => SetSearchSource("soundcloud"))">
-                    SoundCloud
-                </button>
-                <button class="source-btn @(selectedSource == "spotify" ? "active" : "")" @onclick="@(() => SetSearchSource("spotify"))">
-                    Spotify
-                </button>
             </div>
-            <div style="background: rgba(52, 152, 219, 0.1); border: 1px solid rgba(52, 152, 219, 0.3); border-radius: 8px; padding: 10px; margin-top: 10px;">
-                <small style="color: #3498db; font-size: 0.75rem; display: block; margin-bottom: 5px;">
-                    <strong>Demo Mode:</strong> This simulates external music search functionality.
+            <div style="background: rgba(46, 204, 113, 0.1); border: 1px solid rgba(46, 204, 113, 0.3); border-radius: 8px; padding: 10px; margin-top: 10px;">
+                <small style="color: #2ecc71; font-size: 0.75rem; display: block; margin-bottom: 5px;">
+                    <strong>Real Time Music:</strong> Powered by YouTube
                 </small>
                 <small style="color: #95a5a6; font-size: 0.7rem; display: block;">
-                    In a real implementation, this would connect to actual music streaming services like YouTube Music, SoundCloud, or Spotify APIs to fetch and play real music based on your search query.
+                    Search and play real music from YouTube. Completely free with up to 1,000 searches per day.
                 </small>
             </div>
         </div>
@@ -680,7 +955,7 @@ else
     @if (externalSearchResults.Count > 0)
     {
         <div class="external-results-section">
-            <h6>Search Results from @(selectedSource.ToUpper())</h6>
+            <h6>Search Results from YouTube</h6>
             <div class="external-results-list">
                 @foreach (var result in externalSearchResults)
                 {
@@ -706,6 +981,10 @@ else
 
     <!-- Song List -->
     <div class="song-list">
+        <h5 style="color: #ecf0f1; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+            <span>🎵</span>
+            Your Music Library (@songs.Count songs)
+        </h5>
         @if (isLoading)
         {
             <div class="loading">Loading songs...</div>
@@ -770,7 +1049,6 @@ else
     
     // External Search
     private string externalSearchQuery = "";
-    private string selectedSource = "youtube";
     private bool isSearchingExternal = false;
     private List<ExternalSongResult> externalSearchResults = new();
     
@@ -1107,11 +1385,6 @@ else
         return $"{duration.Minutes:D2}:{duration.Seconds:D2}";
     }
 
-    private void SetSearchSource(string source)
-    {
-        selectedSource = source;
-        StateHasChanged();
-    }
 
     private async Task SearchExternalMusic()
     {
@@ -1124,17 +1397,8 @@ else
 
         try
         {
-            if (selectedSource == "youtube")
-            {
-                // Real YouTube API integration
-                await SearchYouTubeMusic(externalSearchQuery);
-            }
-            else
-            {
-                // Fallback to mock data for other sources
-                await Task.Delay(1000); // Simulate network delay
-                externalSearchResults = GenerateMockSearchResults(externalSearchQuery, selectedSource);
-            }
+            // Always use YouTube API integration
+            await SearchYouTubeMusic(externalSearchQuery);
         }
         catch (Exception ex)
         {
@@ -1158,7 +1422,7 @@ else
             if (string.IsNullOrEmpty(apiKey) || apiKey == "YOUR_YOUTUBE_API_KEY_HERE")
             {
                 Console.WriteLine("YouTube API key not configured, using mock data");
-                externalSearchResults = GenerateMockSearchResults(query, "youtube");
+                externalSearchResults = GenerateMockSearchResults(query, "YouTube");
                 return;
             }
 
@@ -1195,7 +1459,7 @@ else
         {
             Console.WriteLine($"YouTube API Error: {ex.Message}");
             // Fallback to mock data if API fails
-            externalSearchResults = GenerateMockSearchResults(query, "youtube");
+            externalSearchResults = GenerateMockSearchResults(query, "YouTube");
         }
     }
 

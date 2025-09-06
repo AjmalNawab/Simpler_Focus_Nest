@@ -183,102 +183,23 @@
   flex: 1;
 }
 
-.toggle-button {
+.logout-button {
   cursor: pointer;
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.1), rgba(192, 57, 43, 0.1));
+  border: 1px solid rgba(231, 76, 60, 0.2);
 }
 
-.toggle-button:hover {
-  background: rgba(255, 255, 255, 0.2) !important;
-}
-
-.embedded-component {
-  margin: 20px 0;
-  padding: 20px;
-  background: linear-gradient(135deg, rgba(52, 73, 94, 0.8), rgba(44, 62, 80, 0.8));
-  border-radius: 20px;
-  backdrop-filter: blur(15px);
-  border: 2px solid;
-  border-image: linear-gradient(135deg, #3498db, #9b59b6, #e74c3c) 1;
+.logout-button:hover {
+  background: linear-gradient(135deg, rgba(231, 76, 60, 0.3), rgba(192, 57, 43, 0.3)) !important;
+  border-color: rgba(231, 76, 60, 0.4);
+  color: #ffffff;
+  transform: translateX(8px) translateY(-2px);
   box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  position: relative;
-  overflow: hidden;
+    0 12px 30px rgba(0, 0, 0, 0.3),
+    0 8px 20px rgba(231, 76, 60, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-.embedded-component::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-  transition: left 0.6s ease;
-}
-
-.embedded-component:hover::before {
-  left: 100%;
-}
-
-.timer-box {
-  text-align: center;
-}
-
-.component-title {
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 0.8rem;
-  font-weight: 600;
-  margin-bottom: 10px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.timer-display {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: white;
-  margin-bottom: 10px;
-  font-family: "Courier New", monospace;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-}
-
-.timer-controls {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-}
-
-.timer-controls .btn {
-  padding: 6px 12px;
-  font-size: 0.75rem;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  font-weight: 500;
-}
-
-.timer-controls .btn-primary {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  color: white;
-}
-
-.timer-controls .btn-secondary {
-  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-  color: white;
-}
-
-.timer-controls .btn-outline-secondary {
-  background: transparent;
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.timer-controls .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-}
 
 .guest-info {
   padding: 0 15px;
@@ -304,62 +225,6 @@
   font-weight: 500;
 }
 
-.theme-toggle {
-  position: absolute;
-  bottom: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-}
-
-.theme-btn {
-  background: linear-gradient(135deg, rgba(155, 89, 182, 0.8), rgba(52, 152, 219, 0.8));
-  border: 2px solid;
-  border-image: linear-gradient(135deg, #9b59b6, #3498db) 1;
-  border-radius: 50%;
-  width: 50px;
-  height: 50px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(15px);
-  box-shadow: 
-    0 10px 25px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  position: relative;
-  overflow: hidden;
-}
-
-.theme-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
-  border-radius: 50%;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.theme-btn:hover {
-  background: linear-gradient(135deg, rgba(155, 89, 182, 1), rgba(52, 152, 219, 1));
-  transform: scale(1.15) rotate(5deg);
-  box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.4),
-    0 0 30px rgba(155, 89, 182, 0.5);
-}
-
-.theme-btn:hover::before {
-  opacity: 1;
-}
-
-.theme-icon {
-  font-size: 1.2rem;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-}
 
 .mobile-toggle-btn {
   display: none;
@@ -413,8 +278,7 @@
 
 /* Smooth animations for all interactive elements */
 .nav-link,
-.toggle-button,
-.theme-btn,
+.logout-button,
 .mobile-toggle-btn {
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -424,8 +288,8 @@
   transform: scale(0.98);
 }
 
-.theme-btn:active {
-  transform: scale(0.95);
+.logout-button:active {
+  transform: scale(0.98);
 }
 
 /* Custom scrollbar for the entire navbar */
@@ -460,26 +324,6 @@
   border-radius: 4px;
 }
 
-/* Custom scrollbar for embedded components */
-.embedded-component::-webkit-scrollbar {
-  width: 6px;
-}
-
-.embedded-component::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 3px;
-}
-
-.embedded-component::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #3498db, #9b59b6, #e74c3c);
-  border-radius: 3px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.embedded-component::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #e74c3c, #3498db, #9b59b6);
-  box-shadow: 0 0 10px rgba(52, 152, 219, 0.5);
-}
 
 /* Scrollbar animations */
 @@keyframes scrollbarGlow {
@@ -566,29 +410,17 @@
                     </div>
                 </div>
 
-                <!-- Quick Access Toggles -->
+                <!-- User Account Section -->
                 <div class="nav-section">
-                    <h6 class="nav-section-title">Quick Access</h6>
+                    <h6 class="nav-section-title">Account</h6>
                     
-
-
                     <div class="nav-item">
-                        <button class="nav-link toggle-button" @onclick="TogglePomodoro">
-                            <span class="nav-icon">🍅</span>
-                            <span class="nav-text">@(showPomodoro ? "Hide Focus Timer" : "Show Focus Timer")</span>
+                        <button class="nav-link logout-button" @onclick="Logout">
+                            <span class="nav-icon">🚪</span>
+                            <span class="nav-text">Logout</span>
                         </button>
                     </div>
-
                 </div>
-
-                <!-- Embedded Components -->
-
-                @if (showPomodoro)
-                {
-                    <div class="embedded-component">
-                        <PomodoroTimer />
-                    </div>
-                }
 
             }
             else
@@ -646,10 +478,6 @@
 @code {
     private bool collapseNavMenu = false; // Start expanded on desktop
     private bool isAuthenticated = false;
-    private bool isDarkTheme = false;
-
-    // Component visibility toggles
-    private bool showPomodoro = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -691,21 +519,9 @@
         return false; // Default to desktop behavior
     }
 
-
-
-    private void TogglePomodoro()
+    private async Task Logout()
     {
-        showPomodoro = !showPomodoro;
+        await AuthService.LogoutAsync();
+        // Navigation will be handled by the authentication state change
     }
-
-
-    private void ToggleTheme()
-    {
-        isDarkTheme = !isDarkTheme;
-        // Add logic to apply theme change to your app
-        // You might need to use JS interop to update CSS variables
-        StateHasChanged();
-    }
-
-
 }

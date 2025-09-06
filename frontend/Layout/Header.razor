@@ -1,6 +1,5 @@
 @using FocusNest.Components.Services
 @inject AuthService AuthService
-@inject ThemeService ThemeService
 
 <style>
 .app-header {
@@ -26,16 +25,6 @@
   transition: all 0.3s ease;
 }
 
-/* Dark mode header styles */
-.dark-theme .app-header {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 25%, #0f3460 50%, #533483 75%, #e94560 100%);
-  box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.3),
-    0 8px 16px rgba(0, 0, 0, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-}
 
 .app-header::before {
   content: '';
@@ -194,8 +183,7 @@
   gap: 20px;
 }
 
-.settings-btn,
-.theme-toggle-btn {
+.settings-btn {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
   border: 2px solid rgba(255, 255, 255, 0.3);
   border-radius: 50%;
@@ -215,8 +203,7 @@
     inset 0 -1px 0 rgba(0, 0, 0, 0.1);
 }
 
-.settings-btn::before,
-.theme-toggle-btn::before {
+.settings-btn::before {
   content: '';
   position: absolute;
   top: 0;
@@ -227,13 +214,11 @@
   transition: left 0.5s ease;
 }
 
-.settings-btn:hover::before,
-.theme-toggle-btn:hover::before {
+.settings-btn:hover::before {
   left: 100%;
 }
 
-.settings-btn:hover,
-.theme-toggle-btn:hover {
+.settings-btn:hover {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.2));
   transform: scale(1.15) translateY(-3px) rotate(8deg);
   box-shadow: 
@@ -245,13 +230,11 @@
   border-color: rgba(255, 255, 255, 0.6);
 }
 
-.settings-btn:active,
-.theme-toggle-btn:active {
+.settings-btn:active {
   transform: scale(0.95);
 }
 
-.settings-icon,
-.theme-icon {
+.settings-icon {
   font-size: 1.5rem;
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
   transition: all 0.3s ease;
@@ -261,51 +244,6 @@
   transform: rotate(90deg);
 }
 
-.theme-toggle-btn.active {
-  background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
-  border-color: rgba(255, 215, 0, 0.6);
-  box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
-}
-
-.theme-toggle-btn.active .theme-icon {
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
-}
-
-/* Dark mode button styles */
-.dark-theme .project-brand {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.dark-theme .project-brand:hover {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.4),
-    0 8px 20px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
-.dark-theme .settings-btn,
-.dark-theme .theme-toggle-btn {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
-  border: 2px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 
-    0 8px 25px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2);
-}
-
-.dark-theme .settings-btn:hover,
-.dark-theme .theme-toggle-btn:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
-  box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.4),
-    0 8px 20px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    0 0 30px rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.4);
-}
 
 /* Responsive Design */
 @@media (max-width: 768px) {
@@ -321,14 +259,12 @@
     font-size: 2rem;
   }
   
-  .settings-btn,
-  .theme-toggle-btn {
+  .settings-btn {
     width: 45px;
     height: 45px;
   }
   
-  .settings-icon,
-  .theme-icon {
+  .settings-icon {
     font-size: 1.3rem;
   }
 }
@@ -342,8 +278,7 @@
     gap: 15px;
   }
   
-  .settings-btn,
-  .theme-toggle-btn {
+  .settings-btn {
     width: 40px;
     height: 40px;
   }
@@ -360,13 +295,7 @@
         
         <!-- Right Side - Header Controls -->
         <div class="header-controls">
-       
-            
-            <!-- Theme Toggle Button -->
-            <button class="theme-toggle-btn @(ThemeService.IsDarkMode ? "active" : "")" @onclick="ToggleTheme" title="Toggle Theme">
-                <span class="theme-icon">@(ThemeService.IsDarkMode ? "☀️" : "🌙")</span>
-            </button>
-                 <!-- Settings Button -->
+            <!-- Settings Button -->
             <button class="settings-btn" @onclick="OpenSettings" title="Settings">
                 <span class="settings-icon">⚙️</span>
             </button>
@@ -375,33 +304,10 @@
 </header>
 
 @code {
-    protected override async Task OnInitializedAsync()
-    {
-        await ThemeService.InitializeAsync();
-        ThemeService.ThemeChanged += OnThemeChanged;
-    }
-
-    private void OnThemeChanged(bool isDark)
-    {
-        StateHasChanged();
-    }
-
     private void OpenSettings()
     {
         // TODO: Implement settings modal or navigation
         // For now, you can navigate to a settings page or open a modal
         Console.WriteLine("Settings clicked");
     }
-
-    private async Task ToggleTheme()
-    {
-        await ThemeService.ToggleThemeAsync();
-    }
-
-    public void Dispose()
-    {
-        ThemeService.ThemeChanged -= OnThemeChanged;
-    }
 }
-
-

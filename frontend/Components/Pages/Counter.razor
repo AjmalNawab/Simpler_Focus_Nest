@@ -3,7 +3,6 @@
 @using FocusNest.Components.Services
 @inject NoteService NoteService
 @inject AuthService AuthService
-@inject IJSRuntime JSRuntime
 
 <PageTitle>My Notes</PageTitle>
 
@@ -464,14 +463,10 @@
     {
         try
         {
-            var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"Are you sure you want to delete '{note.Title}'?");
-            if (confirmed)
+            var success = await NoteService.DeleteNoteAsync(note.Id);
+            if (success)
             {
-                var success = await NoteService.DeleteNoteAsync(note.Id);
-                if (success)
-                {
-                    await LoadNotes();
-                }
+                await LoadNotes();
             }
         }
         catch (Exception ex)
@@ -480,4 +475,3 @@
         }
     }
 }
-
