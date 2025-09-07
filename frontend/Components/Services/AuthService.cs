@@ -5,10 +5,10 @@ namespace FocusNest.Components.Services
 {
     public class AuthService
     {
-        private readonly HttpClient _httpClient;
+        private readonly AuthenticatedHttpClient _httpClient;
         private readonly ILocalStorageService _localStorage;
 
-        public AuthService(HttpClient httpClient, ILocalStorageService localStorage)
+        public AuthService(AuthenticatedHttpClient httpClient, ILocalStorageService localStorage)
         {
             _httpClient = httpClient;
             _localStorage = localStorage;
@@ -123,7 +123,42 @@ namespace FocusNest.Components.Services
 
         public async Task<UserInfo?> GetCurrentUserAsync()
         {
-            return await _localStorage.GetItemAsync<UserInfo>("user");
+            try
+            {
+                var token = await _localStorage.GetItemAsync<string>("authToken");
+                if (string.IsNullOrEmpty(token))
+                {
+                    return null;
+                }
+
+                // Try to get user info from the backend to validate the token
+                var response = await _httpClient.GetAsync("/api/auth/profile");
+                if (response.IsSuccessStatusCode)
+                {
+                    var userProfile = await response.Content.ReadFromJsonAsync<UserProfile>();
+                    if (userProfile != null)
+                    {
+                        var userInfo = new UserInfo
+                        {
+                            Id = userProfile.Id,
+                            Username = userProfile.Username,
+                            Email = userProfile.Email
+                        };
+                        // Update the stored user info
+                        await _localStorage.SetItemAsync("user", userInfo);
+                        return userInfo;
+                    }
+                }
+                
+                // If the request fails, clear the invalid token
+                await ClearInvalidTokenAsync();
+                return null;
+            }
+            catch
+            {
+                await ClearInvalidTokenAsync();
+                return null;
+            }
         }
 
         // Add a method to force clear authentication state (useful for debugging)
@@ -160,5 +195,13 @@ namespace FocusNest.Components.Services
         public int Id { get; set; }
         public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+    }
+
+    public class UserProfile
+    {
+        public int Id { get; set; }
+        public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
     }
 }

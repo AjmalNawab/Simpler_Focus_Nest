@@ -1,8 +1,13 @@
 @page "/account"
+@using System.Net.Http.Json
 @inject AuthService AuthService
 @inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@inject AuthenticatedHttpClient Http
 
 <PageTitle>Account Settings - FocusNest</PageTitle>
+
+<link href="css/account.css" rel="stylesheet" />
 
 <div class="account-container">
     <div class="account-header">
@@ -17,25 +22,53 @@
             <div class="profile-section">
                 <h2 class="section-title">👤 Profile Information</h2>
                 <div class="profile-card">
-                    <div class="profile-avatar-large">
+                    <div class="profile-avatar-large" @onclick="AnimateAvatar">
                         <span>👤</span>
                     </div>
                     <div class="profile-details">
                         <div class="detail-item">
                             <label class="detail-label">Username:</label>
+                            @if (isEditingUsername)
+                            {
+                                <div class="edit-field">
+                                    <input type="text" @bind="editingUsername" class="edit-input" />
+                                    <div class="edit-actions">
+                                        <button class="edit-btn save" @onclick="SaveUsername">✓</button>
+                                        <button class="edit-btn cancel" @onclick="CancelEditUsername">✗</button>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="detail-value-container">
                             <span class="detail-value">@currentUser.Username</span>
+                                    <button class="edit-icon" @onclick="StartEditUsername">✏️</button>
+                                </div>
+                            }
                         </div>
                         <div class="detail-item">
                             <label class="detail-label">Email:</label>
+                            @if (isEditingEmail)
+                            {
+                                <div class="edit-field">
+                                    <input type="email" @bind="editingEmail" class="edit-input" />
+                                    <div class="edit-actions">
+                                        <button class="edit-btn save" @onclick="SaveEmail">✓</button>
+                                        <button class="edit-btn cancel" @onclick="CancelEditEmail">✗</button>
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="detail-value-container">
                             <span class="detail-value">@currentUser.Email</span>
+                                    <button class="edit-icon" @onclick="StartEditEmail">✏️</button>
                         </div>
-                        <div class="detail-item">
-                            <label class="detail-label">User ID:</label>
-                            <span class="detail-value">@currentUser.Id</span>
+                            }
                         </div>
                         <div class="detail-item">
                             <label class="detail-label">Member Since:</label>
-                            <span class="detail-value">@DateTime.Now.ToString("MMMM yyyy")</span>
+                            <span class="detail-value">@(userProfile?.CreatedAt.ToString("MMMM yyyy") ?? "Unknown")</span>
                         </div>
                     </div>
                 </div>
@@ -45,31 +78,7 @@
             <div class="settings-section">
                 <h2 class="section-title">🔧 Preferences</h2>
                 <div class="settings-card">
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <h3 class="setting-title">Dark Mode</h3>
-                            <p class="setting-description">Switch between light and dark themes</p>
-                        </div>
-                        <div class="setting-control">
-                            <label class="switch">
-                                <input type="checkbox" checked="@isDarkMode" @onchange="ToggleDarkMode">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                    </div>
 
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <h3 class="setting-title">Notifications</h3>
-                            <p class="setting-description">Receive focus session reminders</p>
-                        </div>
-                        <div class="setting-control">
-                            <label class="switch">
-                                <input type="checkbox" checked="@notificationsEnabled" @onchange="ToggleNotifications">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                    </div>
 
                     <div class="setting-item">
                         <div class="setting-info">
@@ -90,24 +99,24 @@
             <div class="stats-section">
                 <h2 class="section-title">📊 Your Progress</h2>
                 <div class="stats-grid">
-                    <div class="stat-card">
+                    <div class="stat-card" @onclick="@(() => ShowStatDetails("pomodoros"))">
                         <div class="stat-icon">🍅</div>
-                        <div class="stat-number">@totalPomodoros</div>
+                        <div class="stat-number">@userStats.TotalPomodoros</div>
                         <div class="stat-label">Focus Sessions</div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card" @onclick="@(() => ShowStatDetails("hours"))">
                         <div class="stat-icon">⏱️</div>
-                        <div class="stat-number">@totalFocusHours</div>
+                        <div class="stat-number">@userStats.TotalFocusHours</div>
                         <div class="stat-label">Hours Focused</div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card" @onclick="@(() => ShowStatDetails("tasks"))">
                         <div class="stat-icon">📝</div>
-                        <div class="stat-number">@totalTasks</div>
+                        <div class="stat-number">@userStats.TotalTasks</div>
                         <div class="stat-label">Tasks Completed</div>
                     </div>
-                    <div class="stat-card">
+                    <div class="stat-card" @onclick="@(() => ShowStatDetails("completion"))">
                         <div class="stat-icon">🎯</div>
-                        <div class="stat-number">@completionRate%</div>
+                        <div class="stat-number">@userStats.CompletionRate%</div>
                         <div class="stat-label">Completion Rate</div>
                     </div>
                 </div>
@@ -117,15 +126,7 @@
             <div class="actions-section">
                 <h2 class="section-title">🚀 Quick Actions</h2>
                 <div class="actions-grid">
-                    <button class="action-btn primary" @onclick="ExportData">
-                        <span class="action-icon">📤</span>
-                        <span>Export Data</span>
-                    </button>
-                    <button class="action-btn secondary" @onclick="ResetPreferences">
-                        <span class="action-icon">🔄</span>
-                        <span>Reset Preferences</span>
-                    </button>
-                    <button class="action-btn danger" @onclick="DeleteAccount">
+                    <button class="action-btn danger" @onclick="ConfirmDeleteAccount">
                         <span class="action-icon">🗑️</span>
                         <span>Delete Account</span>
                     </button>
@@ -150,17 +151,73 @@
     </div>
 </div>
 
+<!-- Toast Container -->
+<div class="toast-container">
+    @foreach (var toast in toasts)
+    {
+        <div class="toast @(toast.IsError ? "error" : "")" @onclick="@(() => RemoveToast(toast.Id))">
+            <span class="toast-icon">@(toast.IsError ? "❌" : "✅")</span>
+            <span class="toast-message">@toast.Message</span>
+        </div>
+    }
+</div>
+
+<!-- Delete Account Modal -->
+@if (showDeleteModal)
+{
+    <div class="modal-overlay" @onclick="@(() => showDeleteModal = false)">
+        <div class="modal-content" @onclick:stopPropagation="true">
+            <div class="modal-header">
+                <h3 class="modal-title">⚠️ Delete Account</h3>
+            </div>
+            <div class="modal-body">
+                <p class="modal-message">
+                    Are you sure you want to permanently delete your account? This action cannot be undone and will remove all your data.
+                </p>
+                
+                <div class="modal-warning-list">
+                    <h4>⚠️ Data that will be permanently deleted:</h4>
+                    <ul>
+                        <li>All Pomodoro sessions and statistics</li>
+                        <li>All tasks and notes</li>
+                        <li>All flashcards and quiz data</li>
+                        <li>All music preferences and uploads</li>
+                        <li>All account settings and preferences</li>
+                    </ul>
+                </div>
+                
+                <div class="modal-final-warning">
+                    ⚠️ THIS ACTION IS IRREVERSIBLE! ⚠️
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" @onclick="@(() => showDeleteModal = false)">
+                    Cancel
+                </button>
+                <button class="modal-btn danger" @onclick="@DeleteAccount">
+                    Delete Account
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private UserInfo? currentUser;
-    private bool isDarkMode = false;
-    private bool notificationsEnabled = true;
+    private UserProfile? userProfile;
     private bool autoSaveEnabled = true;
+    private bool isEditingUsername = false;
+    private bool isEditingEmail = false;
+    private string editingUsername = string.Empty;
+    private string editingEmail = string.Empty;
+    private bool isLoading = false;
+    private bool showDeleteModal = false;
     
-    // Mock statistics - replace with real data
-    private int totalPomodoros = 25;
-    private int totalFocusHours = 8;
-    private int totalTasks = 12;
-    private int completionRate = 85;
+    // User statistics from backend
+    private UserStats userStats = new UserStats();
+    
+    // Toast notifications
+    private List<ToastMessage> toasts = new List<ToastMessage>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -168,53 +225,273 @@
         if (currentUser == null)
         {
             Navigation.NavigateTo("/login");
+            return;
+        }
+        
+        await LoadUserData();
+    }
+
+    private async Task LoadUserData()
+    {
+        try
+        {
+            isLoading = true;
+            StateHasChanged();
+
+            // Load user profile
+            var profileResponse = await Http.GetAsync("/api/auth/profile");
+            await JSRuntime.InvokeVoidAsync("console.log", "Profile response status:", profileResponse.StatusCode);
+            
+            if (profileResponse.IsSuccessStatusCode)
+            {
+                userProfile = await profileResponse.Content.ReadFromJsonAsync<UserProfile>();
+                if (userProfile != null)
+                {
+                    currentUser = new UserInfo
+                    {
+                        Id = userProfile.Id,
+                        Username = userProfile.Username,
+                        Email = userProfile.Email
+                    };
+                    await JSRuntime.InvokeVoidAsync("console.log", "Profile loaded:", userProfile.Username);
+                }
+            }
+            else
+            {
+                var errorContent = await profileResponse.Content.ReadAsStringAsync();
+                await JSRuntime.InvokeVoidAsync("console.error", "Profile error:", errorContent);
+            }
+
+            // Load user statistics
+            var statsResponse = await Http.GetAsync("/api/auth/stats");
+            await JSRuntime.InvokeVoidAsync("console.log", "Stats response status:", statsResponse.StatusCode);
+            
+            if (statsResponse.IsSuccessStatusCode)
+            {
+                userStats = await statsResponse.Content.ReadFromJsonAsync<UserStats>() ?? new UserStats();
+                await JSRuntime.InvokeVoidAsync("console.log", "Stats loaded:", userStats.TotalPomodoros);
+            }
+            else
+            {
+                var errorContent = await statsResponse.Content.ReadAsStringAsync();
+                await JSRuntime.InvokeVoidAsync("console.error", "Stats error:", errorContent);
+            }
+        }
+        catch (Exception ex)
+        {
+            await JSRuntime.InvokeVoidAsync("console.error", $"Error loading user data: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
         }
     }
 
-    private void ToggleDarkMode(ChangeEventArgs e)
-    {
-        isDarkMode = (bool)e.Value;
-        // Implement theme switching logic
-        Console.WriteLine($"Dark mode: {isDarkMode}");
-    }
 
-    private void ToggleNotifications(ChangeEventArgs e)
-    {
-        notificationsEnabled = (bool)e.Value;
-        // Implement notification toggle logic
-        Console.WriteLine($"Notifications: {notificationsEnabled}");
-    }
 
-    private void ToggleAutoSave(ChangeEventArgs e)
+    private async Task ToggleAutoSave(ChangeEventArgs e)
     {
-        autoSaveEnabled = (bool)e.Value;
+        autoSaveEnabled = e.Value?.ToString() == "True";
         // Implement auto-save toggle logic
-        Console.WriteLine($"Auto-save: {autoSaveEnabled}");
+        await JSRuntime.InvokeVoidAsync("console.log", $"Auto-save: {autoSaveEnabled}");
+        StateHasChanged();
     }
 
-    private void ExportData()
+
+
+    // Profile editing methods
+    private void StartEditUsername()
     {
-        // Implement data export logic
-        Console.WriteLine("Exporting data...");
+        isEditingUsername = true;
+        editingUsername = currentUser?.Username ?? string.Empty;
     }
 
-    private void ResetPreferences()
+    private void StartEditEmail()
     {
-        // Implement preferences reset logic
-        isDarkMode = false;
-        notificationsEnabled = true;
-        autoSaveEnabled = true;
-        Console.WriteLine("Preferences reset to default");
+        isEditingEmail = true;
+        editingEmail = currentUser?.Email ?? string.Empty;
     }
 
-    private void DeleteAccount()
+    private void CancelEditUsername()
     {
-        // Implement account deletion logic
-        Console.WriteLine("Account deletion requested");
+        isEditingUsername = false;
+        editingUsername = string.Empty;
+    }
+
+    private void CancelEditEmail()
+    {
+        isEditingEmail = false;
+        editingEmail = string.Empty;
+    }
+
+    private async Task SaveUsername()
+    {
+        if (string.IsNullOrWhiteSpace(editingUsername))
+        {
+            ShowToast("Username cannot be empty", true);
+            return;
+        }
+
+        try
+        {
+            var updateData = new { Username = editingUsername };
+            var response = await Http.PutAsJsonAsync("/api/auth/profile", updateData);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                currentUser!.Username = editingUsername;
+                isEditingUsername = false;
+                ShowToast("Username updated successfully!");
+                StateHasChanged();
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                ShowToast($"Error updating username: {error}", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowToast($"Error updating username: {ex.Message}", true);
+        }
+    }
+
+    private async Task SaveEmail()
+    {
+        if (string.IsNullOrWhiteSpace(editingEmail))
+        {
+            ShowToast("Email cannot be empty", true);
+            return;
+        }
+
+        try
+        {
+            var updateData = new { Email = editingEmail };
+            var response = await Http.PutAsJsonAsync("/api/auth/profile", updateData);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                currentUser!.Email = editingEmail;
+                isEditingEmail = false;
+                ShowToast("Email updated successfully!");
+                StateHasChanged();
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                ShowToast($"Error updating email: {error}", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowToast($"Error updating email: {ex.Message}", true);
+        }
+    }
+
+    private void ConfirmDeleteAccount()
+    {
+        showDeleteModal = true;
+        StateHasChanged();
+    }
+
+    private async Task DeleteAccount()
+    {
+        try
+        {
+            showDeleteModal = false;
+            StateHasChanged();
+            
+            var response = await Http.DeleteAsync("/api/auth/account");
+            
+            if (response.IsSuccessStatusCode)
+            {
+                ShowToast("Account deleted successfully. Redirecting to login...");
+                await Task.Delay(2000); // Give time for toast to show
+                await AuthService.LogoutAsync();
+                Navigation.NavigateTo("/login");
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                ShowToast($"Error deleting account: {error}", true);
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowToast($"Error deleting account: {ex.Message}", true);
+        }
+    }
+
+    private async Task AnimateAvatar()
+    {
+        await JSRuntime.InvokeVoidAsync("console.log", "Avatar clicked!");
+        // Add animation logic here if needed
+    }
+
+    private async Task ShowStatDetails(string statType)
+    {
+        string message = statType switch
+        {
+            "pomodoros" => $"You've completed {userStats.TotalPomodoros} focus sessions! Keep up the great work! 🍅",
+            "hours" => $"You've focused for {userStats.TotalFocusHours} hours total. That's amazing dedication! ⏱️",
+            "tasks" => $"You've completed {userStats.TotalTasks} tasks. Your productivity is impressive! 📝",
+            "completion" => $"Your completion rate is {userStats.CompletionRate}%. You're doing fantastic! 🎯",
+            _ => "Great progress!"
+        };
+        
+        await JSRuntime.InvokeVoidAsync("alert", message);
     }
 
     private void GoBack()
     {
         Navigation.NavigateTo("/");
+    }
+
+    // Data models
+    public class UserProfile
+    {
+        public int Id { get; set; }
+        public string Username { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class UserStats
+    {
+        public int TotalPomodoros { get; set; }
+        public double TotalFocusHours { get; set; }
+        public int TotalTasks { get; set; }
+        public int CompletionRate { get; set; }
+    }
+
+    public class ToastMessage
+    {
+        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public string Message { get; set; } = string.Empty;
+        public bool IsError { get; set; } = false;
+    }
+
+    private void ShowToast(string message, bool isError = false)
+    {
+        var toast = new ToastMessage
+        {
+            Message = message,
+            IsError = isError
+        };
+        
+        toasts.Add(toast);
+        StateHasChanged();
+        
+        // Auto-remove toast after 5 seconds
+        _ = Task.Delay(5000).ContinueWith(_ => {
+            RemoveToast(toast.Id);
+        });
+    }
+
+    private void RemoveToast(string toastId)
+    {
+        toasts.RemoveAll(t => t.Id == toastId);
+        StateHasChanged();
     }
 }

@@ -1,111 +1,358 @@
 ﻿@page "/QuickAdd"
-@inject Blazored.LocalStorage.ILocalStorageService localStorage
+@using FocusNest.Components.Pages.Models
+@using FocusNest.Components.Pages.Services
+@inject ITaskService TaskService
+@inject IJSRuntime JSRuntime
+
+<link href="css/quickadd.css" rel="stylesheet" />
 
 <div class="gradient-box">
-
-<h1>Tasks</h1>
-<h3>Add a task!</h3>
-
-<div class="card p-3 mt-4 mb-3 bg-light shadow-sm">
-<button class = "btn btn-secondary" @onclick="AddTodo">Add todo</button>
-
-
-
-
-@if (showform)
-{
-    <div class="card p-3 mb-3 bg-light shadow-sm">
-        <div class="mb-3">
-            <label for="titleInput" class="form-label">Title</label>
-            <input id="titleInput" class="form-control" @bind="newTask.Title" placeholder="Title (required)" />
-        </div>
-
-        <div class="mb-3">
-            <label for="descInput" class="form-label">Description</label>
-            <input id="descInput" class="form-control" @bind="newTask.Description" placeholder="Description (required)" />
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Focus Requirement</label>
-            <InputRadioGroup @bind-Value="newTask.FocusLevel">
-                <div class="form-check">
-                    <InputRadio Value="TaskItem.FocusLevels.Low" class="form-check-input" />
-                    <label class="form-check-label">Low</label>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Header Section -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 fw-bold text-white mb-3">Task Management</h1>
+                    <p class="lead text-white-50">Organize your day with focused tasks</p>
                 </div>
-                <div class="form-check">
-                    <InputRadio Value="TaskItem.FocusLevels.Medium" class="form-check-input" />
-                    <label class="form-check-label">Medium</label>
-                </div>
-                <div class="form-check">
-                    <InputRadio Value="TaskItem.FocusLevels.High" class="form-check-input" />
-                    <label class="form-check-label">High</label>
-                </div>
-            </InputRadioGroup>
-        </div>
 
-        <button class="btn btn-primary" @onclick="SubmitTask">Submit</button>
+                <!-- Daily Progress Card -->
+                <div class="card border-0 shadow-lg mb-4 bg-white bg-opacity-90">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h5 class="card-title mb-2">
+                                    <i class="fas fa-chart-line text-primary"></i> Today's Progress
+                                </h5>
+                                <p class="text-muted mb-0">Track your daily task completion</p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="progress-circle">
+                                    <div class="progress-circle-inner">
+                                        <span class="progress-text">@dailyCount.TodayTaskCount/@dailyCount.Limit</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted">Tasks Created Today</span>
+                                <span class="fw-bold text-primary">@dailyCount.TodayTaskCount of @dailyCount.Limit</span>
+                            </div>
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-primary" role="progressbar" 
+                                     style="width: @((double)dailyCount.TodayTaskCount / dailyCount.Limit * 100)%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Task Button -->
+                <div class="text-center mb-4">
+                    @if (dailyCount.RemainingTasks > 0)
+                    {
+                        <button class="btn btn-primary btn-lg px-5 py-3 shadow" @onclick="ShowAddForm">
+                            <i class="fas fa-plus-circle me-2"></i>Add New Task
+                        </button>
+                        <p class="text-muted mt-2">You can add @dailyCount.RemainingTasks more tasks today</p>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning border-0 shadow">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Daily Limit Reached!</strong> You've created the maximum of @dailyCount.Limit tasks today. 
+                            Come back tomorrow for more!
+                        </div>
+                    }
+                </div>
+                
+
+
+                <!-- Add Task Form -->
+                @if (showForm && dailyCount.RemainingTasks > 0)
+                {
+                    <div class="card border-0 shadow-lg mb-4 bg-white bg-opacity-90">
+                        <div class="card-header bg-gradient-primary text-white border-0">
+                            <h5 class="mb-0">
+                                <i class="fas fa-plus me-2"></i>Create New Task
+                            </h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <EditForm Model="newTask" OnValidSubmit="SubmitTask">
+                                <DataAnnotationsValidator />
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="titleInput" class="form-label fw-bold">
+                                            <i class="fas fa-heading me-2"></i>Task Title
+                                        </label>
+                                        <input id="titleInput" class="form-control form-control-lg" 
+                                               @bind="newTask.Title" placeholder="What needs to be done?" />
+                                        <ValidationMessage For="@(() => newTask.Title)" />
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">
+                                            <i class="fas fa-bullseye me-2"></i>Focus Level
+                                        </label>
+                                        <InputRadioGroup @bind-Value="newTask.FocusLevel" class="d-flex gap-3">
+                                            <div class="form-check">
+                                                <InputRadio Value="TaskItem.FocusLevels.Low" class="form-check-input" />
+                                                <label class="form-check-label">
+                                                    <span class="badge bg-success">🌱 Low</span>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <InputRadio Value="TaskItem.FocusLevels.Medium" class="form-check-input" />
+                                                <label class="form-check-label">
+                                                    <span class="badge bg-warning">🔥 Medium</span>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <InputRadio Value="TaskItem.FocusLevels.High" class="form-check-input" />
+                                                <label class="form-check-label">
+                                                    <span class="badge bg-danger">⚡ High</span>
+                                                </label>
+                                            </div>
+                                        </InputRadioGroup>
+                                    </div>
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="descInput" class="form-label fw-bold">
+                                        <i class="fas fa-align-left me-2"></i>Description
+                                    </label>
+                                    <textarea id="descInput" class="form-control" rows="4" 
+                                              @bind="newTask.Description" 
+                                              placeholder="Provide more details about this task..."></textarea>
+                                    <ValidationMessage For="@(() => newTask.Description)" />
+                                </div>
+
+                                <div class="d-flex gap-3">
+                                    <button type="submit" class="btn btn-primary btn-lg px-4" disabled="@isSubmitting">
+                                        @if (isSubmitting)
+                                        {
+                                            <span class="spinner-border spinner-border-sm me-2"></span>
+                                            <span>Creating...</span>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-save me-2"></i> @("Create Task")
+                                        }
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary btn-lg px-4" @onclick="HideAddForm">
+                                        <i class="fas fa-times me-2"></i> Cancel
+                                    </button>
+                                </div>
+                            </EditForm>
+                        </div>
+                    </div>
+                }
+
+                <!-- Tasks List -->
+                <div class="tasks-section">
+                    @if (todos.Count == 0)
+                    {
+                        <div class="text-center py-5">
+                            <div class="empty-state">
+                                <i class="fas fa-tasks fa-3x text-muted mb-3"></i>
+                                <h4 class="text-muted">No tasks yet</h4>
+                                <p class="text-muted">Create your first task to get started!</p>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3 class="text-white mb-0">
+                                <i class="fas fa-list me-2"></i>Your Tasks
+                            </h3>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-light btn-sm" @onclick="RefreshTasks">
+                                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+
+                        @foreach (var task in todos)
+                        {
+                            <TaskCard Task="task" 
+                                     OnCompleted="RemoveTask" 
+                                     OnEdit="EditTask"
+                                     OnDelete="DeleteTask"
+                                     OnToggleCompletion="ToggleTaskCompletion" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
     </div>
-
-}
-
-@foreach (var task in todos)
-{
-    <TaskCard Task="task" OnCompleted="RemoveTask" />
-}
-
-</div>
-
 </div>
 
 @code {
-
     private List<TaskItem> todos = new();
+    private bool showForm = false;
+    private bool isSubmitting = false;
+    private TaskItem newTask = new() { Title = "", Description = "", FocusLevel = TaskItem.FocusLevels.Medium };
+    private DailyTaskCount dailyCount = new() { TodayTaskCount = 0, RemainingTasks = 5, Limit = 5 };
 
-    bool showform = false;
-    private TaskItem newTask = new TaskItem { Title = "", Description = "" };
-
-
-    void AddTodo()
+    protected override async Task OnInitializedAsync()
     {
-        showform = !showform;
-        if (showform)
+        await LoadDailyCount();
+        await LoadTasks();
+    }
+
+    private async Task LoadDailyCount()
+    {
+        try
         {
-            newTask = new TaskItem { Title = "", Description = "" };
+            dailyCount = await TaskService.GetDailyTaskCountAsync();
         }
+        catch
+        {
+            // Handle error silently for now
+        }
+    }
+
+    private async Task LoadTasks()
+    {
+        try
+        {
+            todos = await TaskService.GetTasksAsync();
+            StateHasChanged();
+        }
+        catch
+        {
+            // Handle error silently for now
+        }
+    }
+
+    private void ShowAddForm()
+    {
+        showForm = true;
+        newTask = new TaskItem { Title = "", Description = "", FocusLevel = TaskItem.FocusLevels.Medium };
+    }
+
+    private void HideAddForm()
+    {
+        showForm = false;
+        newTask = new TaskItem { Title = "", Description = "", FocusLevel = TaskItem.FocusLevels.Medium };
     }
 
     private async Task SubmitTask()
     {
-        if (!string.IsNullOrWhiteSpace(newTask.Title))
+        if (string.IsNullOrWhiteSpace(newTask.Title) || string.IsNullOrWhiteSpace(newTask.Description))
+            return;
+
+        if (dailyCount.RemainingTasks <= 0)
         {
-            todos.Add(newTask);
-            showform = false;
-            await localStorage.SetItemAsync("focusnest_todos", todos);
+            await ShowAlert("Daily limit reached", "You can only create up to 5 tasks per day.", "warning");
+            return;
+        }
+
+        isSubmitting = true;
+        try
+        {
+            var createdTask = await TaskService.CreateTaskAsync(newTask);
+            todos.Insert(0, createdTask);
+            showForm = false;
+            newTask = new TaskItem { Title = "", Description = "", FocusLevel = TaskItem.FocusLevels.Medium };
+            
+            await LoadDailyCount();
+            await ShowAlert("Success!", "Task created successfully.", "success");
+        }
+        catch (Exception ex)
+        {
+            await ShowAlert("Error", ex.Message, "error");
+        }
+        finally
+        {
+            isSubmitting = false;
             StateHasChanged();
         }
     }
-    //Saved via Blazored Localstorage (no server)
-    private async Task RemoveTask(TaskItem taskToRemove)
+
+    private async Task RemoveTask(TaskItem task)
     {
-        todos.Remove(taskToRemove);
-        await localStorage.SetItemAsync("focusnest_todos", todos);
+        // This method is kept for compatibility but not used in new design
+        await Task.CompletedTask;
     }
 
-    protected override async Task OnInitializedAsync()
+    private async Task EditTask(TaskItem task)
     {
-        var saved = await localStorage.GetItemAsync<List<TaskItem>>("focusnest_todos");
-        if (saved != null)
+        try
         {
-            todos = saved;
+            Console.WriteLine($"EditTask called for task: {task.Title}");
+            var success = await TaskService.UpdateTaskAsync(task);
+            if (success)
+            {
+                var index = todos.FindIndex(t => t.Id == task.Id);
+                if (index != -1)
+                {
+                    todos[index] = task;
+                    StateHasChanged();
+                }
+                await LoadDailyCount();
+                await ShowAlert("Success!", "Task updated successfully.", "success");
+            }
         }
-        else
+        catch (Exception ex)
         {
-            todos = new();
+            Console.WriteLine($"Error in EditTask: {ex.Message}");
+            await ShowAlert("Error", ex.Message, "error");
         }
-
     }
 
+    private async Task DeleteTask(int taskId)
+    {
+        try
+        {
+            Console.WriteLine($"DeleteTask called for taskId: {taskId}");
+            var success = await TaskService.DeleteTaskAsync(taskId);
+            if (success)
+            {
+                todos.RemoveAll(t => t.Id == taskId);
+                await LoadDailyCount();
+                StateHasChanged();
+                await ShowAlert("Success!", "Task deleted successfully.", "success");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error in DeleteTask: {ex.Message}");
+            await ShowAlert("Error", ex.Message, "error");
+        }
+    }
 
-    //known errors: when adding todo, the popup goes beyond the 
-    //size of the gradient box.
+    private async Task ToggleTaskCompletion(int taskId)
+    {
+        try
+        {
+            var success = await TaskService.ToggleTaskCompletionAsync(taskId);
+            if (success)
+            {
+                var task = todos.FirstOrDefault(t => t.Id == taskId);
+                if (task != null)
+                {
+                    task.IsCompleted = !task.IsCompleted;
+                    StateHasChanged();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await ShowAlert("Error", ex.Message, "error");
+        }
+    }
 
+    private async Task RefreshTasks()
+    {
+        await LoadDailyCount();
+        await LoadTasks();
+    }
+
+    private async Task ShowAlert(string title, string message, string type)
+    {
+        await JSRuntime.InvokeVoidAsync("showAlert", title, message, type);
+    }
 }

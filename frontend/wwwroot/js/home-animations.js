@@ -311,3 +311,111 @@ window.addEventListener("load", function () {
     }, index * 200);
   });
 });
+
+// Task Management Alert System
+function showAlert(title, message, type = 'info') {
+  // Remove existing alerts
+  const existingAlerts = document.querySelectorAll('.custom-alert');
+  existingAlerts.forEach(alert => alert.remove());
+
+  // Create alert element
+  const alertDiv = document.createElement('div');
+  alertDiv.className = `custom-alert alert alert-${type} alert-dismissible fade show`;
+  alertDiv.style.cssText = `
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    min-width: 300px;
+    max-width: 400px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    border-radius: 12px;
+    border: none;
+    animation: slideInRight 0.3s ease-out;
+  `;
+
+  // Set alert content based on type
+  let icon = '';
+  let bgColor = '';
+  
+  switch(type) {
+    case 'success':
+      icon = '✅';
+      bgColor = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+      break;
+    case 'error':
+      icon = '❌';
+      bgColor = 'linear-gradient(135deg, #dc3545 0%, #e83e8c 100%)';
+      break;
+    case 'warning':
+      icon = '⚠️';
+      bgColor = 'linear-gradient(135deg, #ffc107 0%, #fd7e14 100%)';
+      break;
+    default:
+      icon = 'ℹ️';
+      bgColor = 'linear-gradient(135deg, #17a2b8 0%, #20c997 100%)';
+  }
+
+  alertDiv.innerHTML = `
+    <div style="background: ${bgColor}; color: white; padding: 1rem; border-radius: 12px 12px 0 0;">
+      <h6 class="mb-0">${icon} ${title}</h6>
+    </div>
+    <div style="padding: 1rem; background: white; border-radius: 0 0 12px 12px;">
+      <p class="mb-0 text-muted">${message}</p>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  `;
+
+  // Add to page
+  document.body.appendChild(alertDiv);
+
+  // Auto-remove after 5 seconds
+  setTimeout(() => {
+    if (alertDiv.parentNode) {
+      alertDiv.style.animation = 'slideOutRight 0.3s ease-in';
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 300);
+    }
+  }, 5000);
+
+  // Add close button functionality
+  const closeBtn = alertDiv.querySelector('.btn-close');
+  closeBtn.addEventListener('click', () => {
+    alertDiv.style.animation = 'slideOutRight 0.3s ease-in';
+    setTimeout(() => {
+      if (alertDiv.parentNode) {
+        alertDiv.remove();
+      }
+    }, 300);
+  });
+}
+
+// Add CSS animations for alerts
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes slideInRight {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+  
+  @keyframes slideOutRight {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+`;
+document.head.appendChild(style);

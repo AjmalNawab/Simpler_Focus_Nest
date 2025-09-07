@@ -1,0 +1,373 @@
+@using FocusNest.Components.Models
+@using FocusNest.Components.Services
+@inject NoteService NoteService
+@inject IJSRuntime JSRuntime
+
+<div class="rich-text-editor">
+    <div class="editor-toolbar">
+        <div class="toolbar-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="BoldText" title="Bold">
+                <i class="fas fa-bold"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ItalicText" title="Italic">
+                <i class="fas fa-italic"></i>
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="UnderlineText" title="Underline">
+                <i class="fas fa-underline"></i>
+            </button>
+        </div>
+        
+        <div class="toolbar-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="InsertBulletList" title="Bullet List">
+                <i class="fas fa-list-ul"></i> List
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="InsertNumberedList" title="Numbered List">
+                <i class="fas fa-list-ol"></i> List
+            </button>
+        </div>
+        
+        <div class="toolbar-group">
+            <select class="form-select form-select-sm" @onchange="ChangeFontSize" value="@FontSize">
+                <option value="12">12px</option>
+                <option value="14">14px</option>
+                <option value="16">16px</option>
+                <option value="18">18px</option>
+                <option value="20">20px</option>
+                <option value="24">24px</option>
+                <option value="28">28px</option>
+                <option value="32">32px</option>
+            </select>
+        </div>
+        
+        <div class="toolbar-group">
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ToggleViewMode" title="Toggle View Mode">
+                @(IsHtmlMode ? "Text" : "HTML")
+            </button>
+        </div>
+    </div>
+    
+    <div class="editor-content">
+        @if (IsHtmlMode)
+        {
+            <div class="html-editor">
+                <textarea class="form-control html-textarea" 
+                          @bind="Content" 
+                          @oninput="OnContentChanged"
+                          style="font-size: @(FontSize)px; min-height: 300px;">
+                </textarea>
+            </div>
+        }
+        else
+        {
+            <div class="rich-textarea" 
+                 contenteditable="true" 
+                 @ref="editorRef"
+                 @oninput="OnRichTextChanged"
+                 style="font-size: @(FontSize)px; min-height: 300px;">
+                @((MarkupString)Content)
+            </div>
+        }
+    </div>
+    
+    <div class="editor-footer">
+        <div class="text-stats">
+            <small class="text-muted">
+                Words: @WordCount | Characters: @CharacterCount
+            </small>
+        </div>
+        <div class="editor-actions">
+            <button type="button" class="btn btn-sm btn-outline-primary" @onclick="SaveNote" disabled="@IsSaving">
+                @if (IsSaving)
+                {
+                    <span class="spinner-border spinner-border-sm me-1"></span>
+                }
+                Save
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="ClearContent">
+                Clear
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public Note? Note { get; set; }
+    [Parameter] public EventCallback<Note> OnNoteSaved { get; set; }
+    [Parameter] public EventCallback OnNoteDeleted { get; set; }
+    
+    private ElementReference editorRef;
+    private string Content { get; set; } = string.Empty;
+    private int FontSize { get; set; } = 16;
+    private bool IsHtmlMode { get; set; } = false;
+    private bool IsSaving { get; set; } = false;
+    private int WordCount => CountWords(Content);
+    private int CharacterCount => Content.Length;
+
+    protected override void OnParametersSet()
+    {
+        if (Note != null)
+        {
+            Content = Note.Content;
+            FontSize = Note.FontSize;
+        }
+        else
+        {
+            Content = string.Empty;
+            FontSize = 16;
+        }
+    }
+
+    private async Task ExecuteCommand(string command)
+    {
+        if (!IsHtmlMode)
+        {
+            await JSRuntime.InvokeVoidAsync("document.execCommand", command, false, null);
+        }
+    }
+
+    private async Task BoldText()
+    {
+        await ExecuteCommand("bold");
+    }
+
+    private async Task ItalicText()
+    {
+        await ExecuteCommand("italic");
+    }
+
+    private async Task UnderlineText()
+    {
+        await ExecuteCommand("underline");
+    }
+
+    private async Task InsertBulletList()
+    {
+        await ExecuteCommand("insertUnorderedList");
+    }
+
+    private async Task InsertNumberedList()
+    {
+        await ExecuteCommand("insertOrderedList");
+    }
+
+    private async Task ChangeFontSize(ChangeEventArgs e)
+    {
+        FontSize = int.Parse(e.Value?.ToString() ?? "16");
+        await JSRuntime.InvokeVoidAsync("setFontSize", editorRef, FontSize);
+    }
+
+    private void ToggleViewMode()
+    {
+        IsHtmlMode = !IsHtmlMode;
+    }
+
+    private async Task OnContentChanged(ChangeEventArgs e)
+    {
+        Content = e.Value?.ToString() ?? string.Empty;
+        await Task.CompletedTask;
+    }
+
+    private async Task OnRichTextChanged()
+    {
+        if (editorRef.Context != null)
+        {
+            Content = await JSRuntime.InvokeAsync<string>("getElementInnerHTML", editorRef);
+        }
+    }
+
+    private async Task SaveNote()
+    {
+        if (string.IsNullOrWhiteSpace(Content))
+            return;
+
+        IsSaving = true;
+        StateHasChanged();
+
+        try
+        {
+            if (Note == null)
+            {
+                // Create new note
+                var createRequest = new CreateNoteRequest
+                {
+                    Title = ExtractTitle(Content),
+                    Content = Content,
+                    ContentType = IsHtmlMode ? "text/html" : "text/plain",
+                    FontSize = FontSize,
+                    Tags = null
+                };
+
+                var newNote = await NoteService.CreateNoteAsync(createRequest);
+                if (newNote != null)
+                {
+                    await OnNoteSaved.InvokeAsync(newNote);
+                }
+            }
+            else
+            {
+                // Update existing note
+                var updateRequest = new UpdateNoteRequest
+                {
+                    Title = ExtractTitle(Content),
+                    Content = Content,
+                    ContentType = IsHtmlMode ? "text/html" : "text/plain",
+                    FontSize = FontSize,
+                    IsPinned = Note.IsPinned,
+                    Tags = Note.Tags
+                };
+
+                var success = await NoteService.UpdateNoteAsync(Note.Id, updateRequest);
+                if (success)
+                {
+                    Note.Title = updateRequest.Title;
+                    Note.Content = updateRequest.Content;
+                    Note.ContentType = updateRequest.ContentType;
+                    Note.FontSize = updateRequest.FontSize;
+                    Note.UpdatedAt = DateTime.UtcNow;
+                    Note.WordCount = WordCount;
+                    Note.CharacterCount = CharacterCount;
+                    
+                    await OnNoteSaved.InvokeAsync(Note);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving note: {ex.Message}");
+        }
+        finally
+        {
+            IsSaving = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ClearContent()
+    {
+        Content = string.Empty;
+        StateHasChanged();
+    }
+
+    private string ExtractTitle(string content)
+    {
+        if (string.IsNullOrWhiteSpace(content))
+            return "Untitled Note";
+
+        // Remove HTML tags for title extraction
+        var plainText = System.Text.RegularExpressions.Regex.Replace(content, "<.*?>", " ");
+        
+        // Take first line or first 50 characters
+        var lines = plainText.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        var title = lines.FirstOrDefault()?.Trim() ?? "";
+        
+        return title.Length > 50 ? title.Substring(0, 50) + "..." : title;
+    }
+
+    private static int CountWords(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return 0;
+
+        // Remove HTML tags for accurate word count
+        var plainText = System.Text.RegularExpressions.Regex.Replace(text, "<.*?>", " ");
+        
+        // Split by whitespace and count non-empty elements
+        return plainText.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
+    }
+}
+
+<style>
+    .rich-text-editor {
+        border: none;
+        border-radius: 0 0 1rem 1rem;
+        background: white;
+        box-shadow: none;
+    }
+
+    .editor-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        flex-wrap: wrap;
+        border-radius: 0;
+    }
+
+    .toolbar-group {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .editor-content {
+        position: relative;
+        min-height: 400px;
+    }
+
+    .rich-textarea {
+        padding: 1.5rem;
+        border: 2px dashed #e9ecef;
+        border-radius: 0.5rem;
+        outline: none;
+        font-family: inherit;
+        line-height: 1.6;
+        overflow-y: auto;
+        min-height: 350px;
+        transition: border-color 0.3s ease;
+        background: #fafbfc;
+    }
+
+    .rich-textarea:focus {
+        border-color: #667eea;
+        background: white;
+    }
+
+    .html-textarea {
+        border: 2px dashed #e9ecef;
+        border-radius: 0.5rem;
+        outline: none;
+        font-family: 'Courier New', monospace;
+        line-height: 1.6;
+        resize: vertical;
+        min-height: 350px;
+        padding: 1.5rem;
+        background: #fafbfc;
+        transition: border-color 0.3s ease;
+    }
+
+    .html-textarea:focus {
+        border-color: #667eea;
+        background: white;
+    }
+
+    .editor-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.5rem;
+        border-top: 1px solid #e9ecef;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        border-radius: 0 0 1rem 1rem;
+    }
+
+    .text-stats {
+        font-size: 0.875rem;
+    }
+
+    .editor-actions {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .rich-textarea:focus {
+        outline: none;
+    }
+
+    .rich-textarea[contenteditable="true"]:empty:before {
+        content: "Start typing your note...";
+        color: #6c757d;
+        font-style: italic;
+    }
+</style>

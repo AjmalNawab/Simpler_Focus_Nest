@@ -52,6 +52,13 @@
                 <p>Create and review cards for effective learning</p>
                 <div class="card-hover-effect"></div>
             </div>
+
+            <div class="quick-access-card" @onclick="@(() => NavigateTo("/quizquest"))">
+                <div class="card-icon">🎓</div>
+                <h3>Quiz Quest</h3>
+                <p>Test your knowledge with interactive quizzes</p>
+                <div class="card-hover-effect"></div>
+            </div>
         </div>
 
         <!-- Logout Section -->
@@ -138,6 +145,12 @@ else
                     <div class="feature-icon">📚</div>
                     <h3 class="feature-title">Study Flash Cards</h3>
                     <p class="feature-description">Create and review flash cards for effective learning and memory retention. Perfect for studying and exam preparation.</p>
+                    <div class="card-hover-effect"></div>
+                </div>
+                <div class="feature-card" @onclick="@(() => NavigateTo("/quizquest"))">
+                    <div class="feature-icon">🎓</div>
+                    <h3 class="feature-title">Quiz Quest</h3>
+                    <p class="feature-description">Test your knowledge with our interactive quizzes. Perfect for studying and exam preparation.</p>
                     <div class="card-hover-effect"></div>
                 </div>
             </div>

@@ -89,6 +89,114 @@ namespace backend.Controllers
             return hashedPassword == hash;
         }
 
+        [HttpGet("profile")]
+        public async Task<IActionResult> GetProfile()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return NotFound();
+
+            return Ok(new { user.Id, user.Username, user.Email, user.CreatedAt });
+        }
+
+        [HttpPut("profile")]
+        public async Task<IActionResult> UpdateProfile([FromBody] UpdateProfileDto updateDto)
+        {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return NotFound();
+
+            // Check if username is already taken by another user
+            if (!string.IsNullOrEmpty(updateDto.Username) && updateDto.Username != user.Username)
+            {
+                if (_context.Users.Any(u => u.Username == updateDto.Username && u.Id != userId))
+                {
+                    return BadRequest(new { message = "Username already exists." });
+                }
+                user.Username = updateDto.Username;
+            }
+
+            // Check if email is already taken by another user
+            if (!string.IsNullOrEmpty(updateDto.Email) && updateDto.Email != user.Email)
+            {
+                if (_context.Users.Any(u => u.Email == updateDto.Email && u.Id != userId))
+                {
+                    return BadRequest(new { message = "Email already exists." });
+                }
+                user.Email = updateDto.Email;
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Profile updated successfully.", user = new { user.Id, user.Username, user.Email } });
+        }
+
+        [HttpDelete("account")]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+                return NotFound();
+
+            // Delete all user data (cascade delete will handle related data)
+            _context.Users.Remove(user);
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Account and all associated data deleted successfully." });
+        }
+
+        [HttpGet("stats")]
+        public async Task<IActionResult> GetUserStats()
+        {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
+            // Get Pomodoro statistics
+            var pomodoroSessions = await _context.PomodoroSessions
+                .Where(p => p.UserId == userId)
+                .ToListAsync();
+
+            var totalPomodoros = pomodoroSessions.Count(p => p.CompletedAt.HasValue);
+            var totalStudyTime = pomodoroSessions.Sum(p => p.TotalStudyTimeMinutes);
+            var totalBreakTime = pomodoroSessions.Sum(p => p.TotalBreakTimeMinutes);
+            var totalFocusHours = (totalStudyTime + totalBreakTime) / 60.0;
+
+            // Get Task statistics
+            var tasks = await _context.Tasks
+                .Where(t => t.UserId == userId)
+                .ToListAsync();
+
+            var totalTasks = tasks.Count;
+            var completedTasks = tasks.Count(t => t.IsCompleted);
+            var completionRate = totalTasks > 0 ? (int)((double)completedTasks / totalTasks * 100) : 0;
+
+            return Ok(new
+            {
+                totalPomodoros,
+                totalFocusHours = Math.Round(totalFocusHours, 1),
+                totalTasks,
+                completionRate
+            });
+        }
+
+        private int? GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(userIdClaim, out var userId) ? userId : null;
+        }
+
         private string GenerateJwtToken(User user)
         {
             var jwtSettings = _configuration.GetSection("JwtSettings");
@@ -123,5 +231,11 @@ namespace backend.Controllers
     {
         public string Username { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
+    }
+
+    public class UpdateProfileDto
+    {
+        public string? Username { get; set; }
+        public string? Email { get; set; }
     }
 }

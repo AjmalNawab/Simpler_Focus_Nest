@@ -1,108 +1,477 @@
 ﻿@page "/counter"
-@inject Blazored.LocalStorage.ILocalStorageService localStorage
+@using FocusNest.Components.Models
+@using FocusNest.Components.Services
+@inject NoteService NoteService
+@inject AuthService AuthService
 
-<PageTitle>Counter</PageTitle>
+<PageTitle>My Notes</PageTitle>
 
 <style>
-    .form-control {
-        color:black
+    .notes-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 2rem;
+        margin-left: 8%;
+        margin-right: 8%;
+        width: 84%;
     }
 
-    .notepad-textarea {
-        width: 80%; /* Relative to its parent (.gradient-box) */
-        height:80%;
-        margin: 0 auto; /* Center horizontally */
-        display: block; /* So margin:auto works */
-        flex-grow:1;
-        font-size: @fontSize;
+    @@media (max-width: 768px) {
+        .notes-container {
+            margin-left: 4%;
+            margin-right: 4%;
+            width: 92%;
+            padding: 1rem;
+        }
     }
 
+    @@media (max-width: 480px) {
+        .notes-container {
+            margin-left: 2%;
+            margin-right: 2%;
+            width: 96%;
+            padding: 0.5rem;
+        }
+    }
+
+    .notes-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .notes-title {
+        color: white;
+        margin: 0;
+    }
+
+    .notes-subtitle {
+        color: #e9ecef;
+        margin: 0.5rem 0 0 0;
+    }
+
+    .notes-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .notes-count {
+        color: black !important;
+        font-weight: 600;
+    }
+
+    .refresh-btn {
+        color: white !important;
+    }
+
+    .refresh-btn:hover {
+        color: white !important;
+        background-color: rgba(255, 255, 255, 0.2) !important;
+        border-color: rgba(255, 255, 255, 0.3) !important;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .note-card {
+        background: white;
+        border-radius: 0.5rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s, box-shadow 0.2s;
+        cursor: pointer;
+        position: relative;
+    }
+
+    .note-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    .note-card.pinned {
+        border-left: 4px solid #ffc107;
+    }
+
+    .note-header {
+        padding: 1rem 1rem 0.5rem 1rem;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .note-title {
+        font-weight: 600;
+        margin: 0 0 0.25rem 0;
+        color: #212529;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .note-meta {
+        font-size: 0.875rem;
+        color: #6c757d;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .note-content {
+        padding: 1rem;
+        color: #495057;
+        line-height: 1.5;
+        max-height: 200px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .note-content::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 20px;
+        background: linear-gradient(transparent, white);
+    }
+
+    .note-actions {
+        padding: 0.75rem 1rem;
+        border-top: 1px solid #e9ecef;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .note-stats {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    .note-buttons {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .search-container {
+        margin-bottom: 1.5rem;
+    }
+
+    .search-input {
+        width: 100%;
+        max-width: 400px;
+        padding: 0.75rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        font-size: 1rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: #6c757d;
+    }
+
+    .empty-state h3 {
+        color: #495057;
+        margin-bottom: 1rem;
+    }
+
+    .pin-icon {
+        color: #ffc107;
+    }
+
+    .gradient-box {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 1rem;
+        padding: 2rem;
+        margin: 0 auto 2rem auto;
+        max-width: 1000px;
+        width: 84%;
+        margin-left: 8%;
+        margin-right: 8%;
+    }
+
+    @@media (max-width: 768px) {
+        .gradient-box {
+            margin-left: 4%;
+            margin-right: 4%;
+            width: 92%;
+            padding: 1.5rem;
+        }
+    }
+
+    @@media (max-width: 480px) {
+        .gradient-box {
+            margin-left: 2%;
+            margin-right: 2%;
+            width: 96%;
+            padding: 1rem;
+        }
+    }
 </style>
 
 <div class="gradient-box">
-<h1 style="color: white">My Notepad</h1>
-<h4 style="color:white">Braindump things you might forget!</h4>
-    <textarea class="form-control notepad-textarea"
-              @oninput="HandleInput"
-              value="@notepadText"
-              style="font-size:@(fontSize + "px")">
-</textarea>
-
-<!--Next thing to do: make it save the font size you chose through blazoredlocalstorage.-->
-
-
-<p>Characters: @notepadText.Length</p>
-<button class="btn btn-timer" @onclick="IncreaseFont">Increase font size</button>
-<button class="btn btn-timer" @onclick="DecreaseFont">Decrease font size</button>
+    <h1 class="notes-title">My Notes</h1>
+    <h4 class="notes-subtitle">Capture your thoughts with rich text editing!</h4>
 </div>
+
+<div class="notes-container">
+    <div class="notes-header">
+        <div>
+            <h2 style="color: #212529; margin: 0;">Your Notes</h2>
+            <p class="notes-count" style="margin: 0.5rem 0 0 0;">@notes.Count notes</p>
+        </div>
+        <div class="notes-actions">
+            <button class="btn btn-primary btn-lg" @onclick="CreateNewNote">
+                <i class="fas fa-plus me-2"></i> Create New Note
+            </button>
+            <button class="btn btn-outline-light refresh-btn" @onclick="RefreshNotes">
+                <i class="fas fa-sync-alt me-1"></i> Refresh
+            </button>
+        </div>
+    </div>
+
+    <div class="search-container">
+        <input type="text" class="search-input" placeholder="Search notes..." @bind="searchQuery" @oninput="OnSearchChanged" />
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+    else if (filteredNotes.Any())
+    {
+        <div class="notes-grid">
+            @foreach (var note in filteredNotes)
+            {
+                <div class="note-card @(note.IsPinned ? "pinned" : "")" @onclick="() => EditNote(note)">
+                    <div class="note-header">
+                        <h5 class="note-title">
+                            @if (note.IsPinned)
+                            {
+                                <i class="fas fa-thumbtack pin-icon"></i>
+                            }
+                            @note.Title
+                        </h5>
+                        <div class="note-meta">
+                            <span>@note.UpdatedAt.ToString("MMM dd, yyyy")</span>
+                            <span>@note.FontSize px</span>
+                        </div>
+                    </div>
+                    <div class="note-content" style="font-size: @(note.FontSize)px;">
+                        @((MarkupString)note.ContentPreview)
+                    </div>
+                    <div class="note-actions">
+                        <div class="note-stats">
+                            @note.WordCount words, @note.CharacterCount chars
+                        </div>
+                        <div class="note-buttons" @onclick:stopPropagation="true">
+                            <button class="btn btn-sm btn-outline-warning" @onclick="() => TogglePin(note)" title="Toggle Pin">
+                                <i class="fas fa-thumbtack"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteNote(note)" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="empty-state">
+            <h3>No notes found</h3>
+            <p>@(string.IsNullOrEmpty(searchQuery) ? "Create your first note to get started!" : "No notes match your search.")</p>
+            @if (string.IsNullOrEmpty(searchQuery))
+            {
+                <button class="btn btn-primary" @onclick="CreateNewNote">
+                    <i class="fas fa-plus me-1"></i> Create Note
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@if (showEditor)
+{
+    <div class="modal-backdrop show" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1040; backdrop-filter: blur(2px);"></div>
+    <div class="modal show" style="display: block; z-index: 1050;">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content shadow-lg" style="border: none; border-radius: 1rem;">
+                <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 1rem 1rem 0 0; border: none;">
+                    <h5 class="modal-title fw-bold">
+                        <i class="fas fa-edit me-2"></i>
+                        @(editingNote == null ? "Create New Note" : "Edit Note")
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CloseEditor" style="filter: invert(1);"></button>
+                </div>
+                <div class="modal-body p-0">
+                    <RichTextEditor Note="@editingNote" 
+                                   OnNoteSaved="@OnNoteSaved" 
+                                   OnNoteDeleted="@OnNoteDeleted" />
+                </div>
+            </div>
+        </div>
+    </div>
+}
 @code {
-    private int fontSize = 20; 
-
-    private async Task IncreaseFont()
-    {
-        fontSize += 2;
-        await localStorage.SetItemAsync("font-size", fontSize);
-        StateHasChanged();
-
-    }
-
-    private async Task DecreaseFont()
-    {
-        fontSize -= 2;
-        await localStorage.SetItemAsync("font-size", fontSize);
-        StateHasChanged();
-    }
-
-    private string notepadText = "";
+    private List<NoteList> notes = new();
+    private List<NoteList> filteredNotes = new();
+    private bool isLoading = true;
+    private bool showEditor = false;
+    private Note? editingNote = null;
+    private string searchQuery = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
-        var saved = await localStorage.GetItemAsync<string>("notepad-text");
-
-        if (await localStorage.ContainKeyAsync("font-size"))
-        {
-            fontSize = await localStorage.GetItemAsync<int>("font-size");
-        }
-        else
-        {
-            fontSize = 20; 
-        }
-
-
-        if (!string.IsNullOrEmpty(saved))
-        {
-            notepadText = saved;
-        }
-
-
+        await LoadNotes();
     }
 
-    private async Task HandleInput(ChangeEventArgs e)
+    private async Task LoadNotes()
     {
-        //this is an advanced way:notepadText = e.Value?.ToString() ?? "";
-        if (e.Value != null)
+        isLoading = true;
+        StateHasChanged();
+
+        try
         {
-            notepadText = e.Value.ToString();
+            notes = await NoteService.GetNotesAsync();
+            FilterNotes();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading notes: {ex.Message}");
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private void FilterNotes()
+    {
+        if (string.IsNullOrWhiteSpace(searchQuery))
+        {
+            filteredNotes = notes.ToList();
         }
         else
         {
-            notepadText = "";
+            var query = searchQuery.ToLower();
+            filteredNotes = notes.Where(n => 
+                n.Title.ToLower().Contains(query) || 
+                n.ContentPreview.ToLower().Contains(query) ||
+                (n.Tags != null && n.Tags.ToLower().Contains(query))
+            ).ToList();
         }
-        //this is the normal way
-        await localStorage.SetItemAsync("notepad-text", notepadText);
     }
 
+    private void OnSearchChanged(ChangeEventArgs e)
+    {
+        searchQuery = e.Value?.ToString() ?? string.Empty;
+        FilterNotes();
+        StateHasChanged();
+    }
 
-    //So I want to take notepadtext (which is a string with all of the text the user has written)
-    //and I want to separate it based on spaces (i believe python has something called .strip which does this?)
-    //Then I can take those words and put them into a list and count the length of the list 
-    //Which should tell me the number of words that were in the original notepad.
+    private void CreateNewNote()
+    {
+        editingNote = null;
+        showEditor = true;
+    }
 
-    //put the below in a new component and add the missing classes.
-   // private void WordCount => string.IsNullOrWhiteSpace
-   // ?0
-   // : text.Split(new[] { ' ', '\n', '\r', '\t' },
-    //StringSplitOptions.RemoveEmptyEntries).Length;
-   
+    private async Task EditNote(NoteList noteList)
+    {
+        try
+        {
+            // Load full note content
+            var fullNote = await NoteService.GetNoteAsync(noteList.Id);
+            if (fullNote != null)
+            {
+                editingNote = fullNote;
+                showEditor = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error loading note: {ex.Message}");
+        }
+    }
+
+    private void CloseEditor()
+    {
+        showEditor = false;
+        editingNote = null;
+    }
+
+    private async Task OnNoteSaved(Note savedNote)
+    {
+        await LoadNotes();
+        CloseEditor();
+    }
+
+    private async Task OnNoteDeleted()
+    {
+        await LoadNotes();
+        CloseEditor();
+    }
+
+    private async Task RefreshNotes()
+    {
+        await LoadNotes();
+    }
+
+    private async Task TogglePin(NoteList note)
+    {
+        try
+        {
+            var success = await NoteService.TogglePinAsync(note.Id);
+            if (success)
+            {
+                note.IsPinned = !note.IsPinned;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error toggling pin: {ex.Message}");
+        }
+    }
+
+    private async Task DeleteNote(NoteList note)
+    {
+        try
+        {
+            var success = await NoteService.DeleteNoteAsync(note.Id);
+            if (success)
+            {
+                await LoadNotes();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting note: {ex.Message}");
+        }
+    }
 }
-

@@ -1,0 +1,983 @@
+@page "/quizquest"
+@using FocusNest.Components.Services
+@using System
+@using System.Linq
+@inject IQuizService QuizService
+
+<PageTitle>QuizQuest - FocusNest</PageTitle>
+<link href="css/quizquest.css" rel="stylesheet" />
+
+<div class="container">
+    <h1>QuizQuest</h1>
+    <p>Test your knowledge with interactive quizzes!</p>
+    
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Available Quizzes</h2>
+        <button class="btn btn-success" @onclick="() => showCreateForm = true">Create Quiz</button>
+    </div>
+    
+    @if (showCreateForm)
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>@(editingQuiz != null ? "Edit Quiz" : "Create New Quiz")</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Quiz Title</label>
+                        <input class="form-control" @bind="newQuiz.Title" placeholder="Enter quiz title" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Subject</label>
+                        <input class="form-control" @bind="newQuiz.Subject" placeholder="e.g., Math, Science" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-control" rows="3" @bind="newQuiz.Description" placeholder="Describe your quiz"></textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <h6>Questions</h6>
+                    @if (newQuiz.Questions.Count == 0)
+                    {
+                        <p class="text-muted">No questions added yet. Add at least one question to create the quiz.</p>
+                    }
+                    else
+                    {
+                        @for (int i = 0; i < newQuiz.Questions.Count; i++)
+                        {
+                            var questionIndex = i;
+                            var question = newQuiz.Questions[i];
+                            <div class="card mb-3">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">Question @(questionIndex + 1)</h6>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveQuestion(questionIndex)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8 mb-3">
+                                            <label class="form-label">Question Text</label>
+                                            <input class="form-control" @bind="question.Text" placeholder="Enter your question" />
+                                        </div>
+                                        <div class="col-md-4 mb-3">
+                                            <label class="form-label">Question Type</label>
+                                            <select class="form-select" value="@question.Type" @onchange="(e) => OnQuestionTypeChanged(questionIndex, e)">
+                                                <option value="@QuestionType.MultipleChoice">Multiple Choice</option>
+                                                <option value="@QuestionType.Checkbox">Checkbox</option>
+                                                <option value="@QuestionType.ShortAnswer">Short Answer</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    @if (question.Type == QuestionType.MultipleChoice)
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label">Options</label>
+                                            @if (question.Options?.Count > 0)
+                                            {
+                                                @for (int j = 0; j < question.Options.Count; j++)
+                                                {
+                                                    var optionIndex = j;
+                                                    var option = question.Options[j];
+                                                    <div class="d-flex gap-2 mb-2">
+                                                        <input class="form-control" @bind="option.Text" placeholder="Option @(optionIndex + 1)" />
+                                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveOption(questionIndex, optionIndex)">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                }
+                                            }
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => AddOption(questionIndex)">
+                                                <i class="fas fa-plus"></i> Add Option
+                                            </button>
+                                            
+                                            <div class="mt-3 correct-answer-section">
+                                                <label class="form-label">Correct Answer</label>
+                                                <select class="form-select" @bind="question.CorrectOptionIndex">
+                                                    <option value="-1">Select correct answer</option>
+                                                    @if (question.Options?.Count > 0)
+                                                    {
+                                                        @for (int j = 0; j < question.Options.Count; j++)
+                                                        {
+                                                            <option value="@j">@(question.Options[j].Text)</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                    }
+                                    else if (question.Type == QuestionType.Checkbox)
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label">Options</label>
+                                            @if (question.Options?.Count > 0)
+                                            {
+                                                @for (int j = 0; j < question.Options.Count; j++)
+                                                {
+                                                    var optionIndex = j;
+                                                    var option = question.Options[j];
+                                                    <div class="d-flex gap-2 mb-2">
+                                                        <input class="form-control" @bind="option.Text" placeholder="Option @(optionIndex + 1)" />
+                                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveOption(questionIndex, optionIndex)">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                }
+                                            }
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => AddOption(questionIndex)">
+                                                <i class="fas fa-plus"></i> Add Option
+                                            </button>
+                                            
+                                            <div class="mt-3 checkbox-options">
+                                                <label class="form-label">Correct Answers (Check all that apply)</label>
+                                                @if (question.Options?.Count > 0)
+                                                {
+                                                    @for (int j = 0; j < question.Options.Count; j++)
+                                                    {
+                                                        var optionIndex = j;
+                                                        var option = question.Options[j];
+                                                        <div class="form-check">
+                                                            <input class="form-check-input" type="checkbox" 
+                                                                   @bind="option.IsCorrect" />
+                                                            <label class="form-check-label">@option.Text</label>
+                                                        </div>
+                                                    }
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label">Correct Answer(s)</label>
+                                            @if (question.Answers?.Count > 0)
+                                            {
+                                                @for (int j = 0; j < question.Answers.Count; j++)
+                                                {
+                                                    var answerIndex = j;
+                                                    var answer = question.Answers[j];
+                                                    <div class="d-flex gap-2 mb-2">
+                                                        <input class="form-control" @bind="answer.Text" placeholder="Correct answer" />
+                                                        <button class="btn btn-sm btn-outline-danger" @onclick="() => RemoveAnswer(questionIndex, answerIndex)">
+                                                            <i class="fas fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                }
+                                            }
+                                            <button class="btn btn-sm btn-outline-primary" @onclick="() => AddAnswer(questionIndex)">
+                                                <i class="fas fa-plus"></i> Add Answer
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    
+                    <button class="btn btn-outline-primary" @onclick="AddQuestion">
+                        <i class="fas fa-plus"></i> Add Question
+                    </button>
+                </div>
+                
+                @if (!string.IsNullOrEmpty(validationMessage))
+                {
+                    <div class="alert alert-danger mt-3">
+                        @validationMessage
+                    </div>
+                }
+                
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" @onclick="SaveQuiz" disabled="@(newQuiz.Questions.Count == 0)">@(editingQuiz != null ? "Update Quiz" : "Create Quiz")</button>
+                    <button class="btn btn-secondary" @onclick="CancelEdit">Cancel</button>
+                </div>
+            </div>
+        </div>
+    }
+    
+    @if (currentQuiz != null)
+    {
+        <div class="card mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5>@currentQuiz.Title</h5>
+                    @if (quizCompleted)
+                    {
+                        <span class="badge bg-success">Quiz Completed</span>
+                    }
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="BackToQuizList">Back to Quizzes</button>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (quizCompleted)
+                {
+                    <div class="text-center mb-4 quiz-completed">
+                        <h4>Quiz Completed!</h4>
+                        <div class="alert alert-success">
+                            <h5>Final Score: @CalculateScore()/@currentQuiz.TotalPoints</h5>
+                            <p class="mb-0">Percentage: @((double)CalculateScore() / currentQuiz.TotalPoints * 100):F1)%</p>
+                        </div>
+                        <button class="btn btn-primary" @onclick="BackToQuizList">Back to Quizzes</button>
+                    </div>
+                }
+                else if (currentQuestionIndex < currentQuiz.Questions.Count)
+                {
+                    var question = currentQuiz.Questions[currentQuestionIndex];
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0">Question @(currentQuestionIndex + 1) of @currentQuiz.Questions.Count</h6>
+                            <span class="badge bg-primary">Current Score: @CalculateCurrentScore()</span>
+                        </div>
+                        <p class="mb-3">@question.Text</p>
+                        
+                        @if (question.Type == QuestionType.MultipleChoice && question.Options?.Count > 0)
+                        {
+                            <div class="mb-3">
+                                @foreach (var option in question.Options)
+                                {
+                                    var isSelected = selectedAnswers.TryGetValue(question.Id, out var selectedAnswer) && selectedAnswer == option.Id.ToString();
+                                    var isCorrect = option.IsCorrect;
+                                    var showResult = quizCompleted;
+                                    
+                                    <div class="form-check @(showResult ? (isCorrect ? "text-success" : (isSelected && !isCorrect ? "text-danger" : "")) : "")">
+                                        <input class="form-check-input" type="radio" name="question_@question.Id" 
+                                               value="@option.Id" @onchange="() => SelectOption(question.Id, option.Id.ToString())" 
+                                               disabled="@quizCompleted" />
+                                        <label class="form-check-label">
+                                            @option.Text
+                                            @if (showResult && isCorrect)
+                                            {
+                                                <i class="fas fa-check text-success ms-2"></i>
+                                            }
+                                            @if (showResult && isSelected && !isCorrect)
+                                            {
+                                                <i class="fas fa-times text-danger ms-2"></i>
+                                            }
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else if (question.Type == QuestionType.Checkbox && question.Options?.Count > 0)
+                        {
+                            <div class="mb-3">
+                                @foreach (var option in question.Options)
+                                {
+                                    var isSelected = selectedCheckboxAnswers.TryGetValue(question.Id, out var selectedAnswers) && selectedAnswers.Contains(option.Id.ToString());
+                                    var isCorrect = option.IsCorrect;
+                                    var showResult = quizCompleted;
+                                    
+                                    <div class="form-check @(showResult ? (isCorrect ? "text-success" : (isSelected && !isCorrect ? "text-danger" : "")) : "")">
+                                        <input class="form-check-input" type="checkbox" 
+                                               value="@option.Id" @onchange="() => ToggleCheckboxOption(question.Id, option.Id.ToString())" 
+                                               disabled="@quizCompleted" />
+                                        <label class="form-check-label">
+                                            @option.Text
+                                            @if (showResult && isCorrect)
+                                            {
+                                                <i class="fas fa-check text-success ms-2"></i>
+                                            }
+                                            @if (showResult && isSelected && !isCorrect)
+                                            {
+                                                <i class="fas fa-times text-danger ms-2"></i>
+                                            }
+                                        </label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <input class="form-control" type="text" placeholder="Enter your answer" 
+                                       @onchange="@(e => SetAnswer(question.Id, e.Value?.ToString() ?? ""))" 
+                                       disabled="@quizCompleted" />
+                                @if (quizCompleted && question.Answers?.Count > 0)
+                                {
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            Correct answer(s): @string.Join(", ", question.Answers.Select(a => a.Text))
+                                        </small>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        
+                        <div class="d-flex gap-2">
+                            @if (currentQuestionIndex > 0)
+                            {
+                                <button class="btn btn-secondary" @onclick="PreviousQuestion">Previous</button>
+                            }
+                            @if (currentQuestionIndex < currentQuiz.Questions.Count - 1)
+                            {
+                                <button class="btn btn-primary" @onclick="NextQuestion">Next</button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-success" @onclick="SubmitQuiz">Submit Quiz</button>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        @if (quizzes.Count > 0)
+        {
+            <div class="row">
+                @foreach (var quiz in quizzes)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">@quiz.Title</h5>
+                                    @if (quizCompletionStatus.ContainsKey(quiz.Id) && quizCompletionStatus[quiz.Id].IsCompleted)
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Completed
+                                        </span>
+                                    }
+                                </div>
+                                <p class="card-text">@quiz.Description</p>
+                                @if (quizCompletionStatus.ContainsKey(quiz.Id) && quizCompletionStatus[quiz.Id].IsCompleted)
+                                {
+                                    var status = quizCompletionStatus[quiz.Id];
+                                    <div class="mb-2">
+                                        <small class="text-muted">
+                                            Best Score: @status.BestScore/@quiz.TotalPoints (@status.BestPercentage:F1)%
+                                        </small>
+                                    </div>
+                                }
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-primary flex-fill" @onclick="() => StartQuiz(quiz)">Start Quiz</button>
+                                    <button class="btn btn-outline-secondary btn-sm" @onclick="() => EditQuiz(quiz)" title="Edit Quiz">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" @onclick="() => DeleteQuiz(quiz)" title="Delete Quiz">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-question-circle fa-4x text-muted mb-3"></i>
+                <h4>No quizzes available</h4>
+                <p class="text-muted">Be the first to create a quiz!</p>
+                <button class="btn btn-primary btn-lg" @onclick="() => showCreateForm = true">
+                    <i class="fas fa-plus me-2"></i>Create Your First Quiz
+                </button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private List<QuizResponse> quizzes = new();
+    private bool showCreateForm = false;
+    private QuizResponse? currentQuiz = null;
+    private QuizResponse? editingQuiz = null;
+    private int currentQuestionIndex = 0;
+    private bool quizCompleted = false;
+    private Dictionary<int, string> selectedAnswers = new();
+    private Dictionary<int, List<string>> selectedCheckboxAnswers = new();
+    private Dictionary<int, QuizCompletionStatus> quizCompletionStatus = new();
+    private CreateQuizRequest newQuiz = new()
+    {
+        Title = "",
+        Description = "",
+        Subject = "",
+        TimeLimit = 0,
+        Questions = new List<CreateQuestionRequest>()
+    };
+    private string? validationMessage = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadQuizzes();
+        await LoadQuizCompletionStatuses();
+    }
+
+    private async Task LoadQuizzes()
+    {
+        quizzes = await QuizService.GetQuizzesAsync();
+        StateHasChanged();
+    }
+
+    private async Task LoadQuizCompletionStatuses()
+    {
+        quizCompletionStatus.Clear();
+        foreach (var quiz in quizzes)
+        {
+            var status = await QuizService.GetQuizCompletionStatusAsync(quiz.Id);
+            if (status != null)
+            {
+                quizCompletionStatus[quiz.Id] = status;
+            }
+        }
+        StateHasChanged();
+    }
+
+    private void StartQuiz(QuizResponse quiz)
+    {
+        currentQuiz = quiz;
+        currentQuestionIndex = 0;
+        quizCompleted = false;
+        selectedAnswers.Clear();
+        selectedCheckboxAnswers.Clear();
+        StateHasChanged();
+    }
+
+    private void SelectOption(int questionId, string optionId)
+    {
+        selectedAnswers[questionId] = optionId;
+        StateHasChanged();
+    }
+
+    private void SetAnswer(int questionId, string answer)
+    {
+        selectedAnswers[questionId] = answer;
+        StateHasChanged();
+    }
+
+    private void ToggleCheckboxOption(int questionId, string optionId)
+    {
+        if (!selectedCheckboxAnswers.ContainsKey(questionId))
+        {
+            selectedCheckboxAnswers[questionId] = new List<string>();
+        }
+
+        var answers = selectedCheckboxAnswers[questionId];
+        if (answers.Contains(optionId))
+        {
+            answers.Remove(optionId);
+        }
+        else
+        {
+            answers.Add(optionId);
+        }
+        StateHasChanged();
+    }
+
+    private void NextQuestion()
+    {
+        if (currentQuiz?.Questions != null && currentQuestionIndex < currentQuiz.Questions.Count - 1)
+        {
+            currentQuestionIndex++;
+            StateHasChanged();
+        }
+    }
+
+    private void PreviousQuestion()
+    {
+        if (currentQuestionIndex > 0)
+        {
+            currentQuestionIndex--;
+            StateHasChanged();
+        }
+    }
+
+    private async Task SubmitQuiz()
+    {
+        if (currentQuiz == null) return;
+
+        quizCompleted = true;
+        
+        var submitRequest = new SubmitQuizRequest
+        {
+            QuizId = currentQuiz.Id,
+            Answers = selectedAnswers.Select(kvp => new SubmitAnswerRequest
+            {
+                QuestionId = kvp.Key,
+                Answer = kvp.Value
+            }).Concat(selectedCheckboxAnswers.Select(kvp => new SubmitAnswerRequest
+            {
+                QuestionId = kvp.Key,
+                Answer = string.Join(",", kvp.Value)
+            })).ToList()
+        };
+
+        var results = await QuizService.SubmitQuizAsync(submitRequest);
+        if (results != null)
+        {
+            // Update completion status
+            await LoadQuizCompletionStatuses();
+            Console.WriteLine($"Quiz completed! Score: {results.Score}/{results.TotalPoints} ({results.Percentage:F1}%)");
+        }
+    }
+
+    private int CalculateScore()
+    {
+        if (currentQuiz?.Questions == null) return 0;
+        
+        int totalScore = 0;
+        foreach (var question in currentQuiz.Questions)
+        {
+            if (question.Type == QuestionType.Checkbox)
+            {
+                if (selectedCheckboxAnswers.TryGetValue(question.Id, out var userAnswers))
+                {
+                    var userAnswerString = string.Join(",", userAnswers);
+                    if (IsAnswerCorrect(question, userAnswerString))
+                    {
+                        totalScore += question.Points;
+                    }
+                }
+            }
+            else if (selectedAnswers.TryGetValue(question.Id, out var userAnswer))
+            {
+                if (IsAnswerCorrect(question, userAnswer))
+                {
+                    totalScore += question.Points;
+                }
+            }
+        }
+        return totalScore;
+    }
+
+    private int CalculateCurrentScore()
+    {
+        if (currentQuiz?.Questions == null) return 0;
+        
+        int currentScore = 0;
+        for (int i = 0; i <= currentQuestionIndex; i++)
+        {
+            var question = currentQuiz.Questions[i];
+            if (question.Type == QuestionType.Checkbox)
+            {
+                if (selectedCheckboxAnswers.TryGetValue(question.Id, out var userAnswers))
+                {
+                    var userAnswerString = string.Join(",", userAnswers);
+                    if (IsAnswerCorrect(question, userAnswerString))
+                    {
+                        currentScore += question.Points;
+                    }
+                }
+            }
+            else if (selectedAnswers.TryGetValue(question.Id, out var userAnswer))
+            {
+                if (IsAnswerCorrect(question, userAnswer))
+                {
+                    currentScore += question.Points;
+                }
+            }
+        }
+        return currentScore;
+    }
+
+    private bool IsAnswerCorrect(QuestionResponse question, string userAnswer)
+    {
+        if (string.IsNullOrWhiteSpace(userAnswer)) return false;
+
+        switch (question.Type)
+        {
+            case QuestionType.MultipleChoice:
+                var selectedOption = question.Options?.FirstOrDefault(o => o.Id.ToString() == userAnswer);
+                return selectedOption?.IsCorrect == true;
+
+            case QuestionType.Checkbox:
+                var userSelectedOptions = userAnswer.Split(',').ToList();
+                var correctOptions = question.Options?.Where(o => o.IsCorrect).Select(o => o.Id.ToString()).ToList() ?? new List<string>();
+                
+                if (userSelectedOptions.Count != correctOptions.Count) return false;
+                
+                return userSelectedOptions.All(option => correctOptions.Contains(option)) && 
+                       correctOptions.All(option => userSelectedOptions.Contains(option));
+
+            case QuestionType.ShortAnswer:
+                return question.Answers?.Any(a => 
+                    string.Equals(a.Text.Trim(), userAnswer.Trim(), StringComparison.OrdinalIgnoreCase)) == true;
+
+            case QuestionType.Matching:
+                return question.Answers?.Any(a => 
+                    string.Equals(a.Text.Trim(), userAnswer.Trim(), StringComparison.OrdinalIgnoreCase)) == true;
+
+            default:
+                return false;
+        }
+    }
+
+    private void EditQuiz(QuizResponse quiz)
+    {
+        editingQuiz = quiz;
+        newQuiz = new CreateQuizRequest
+        {
+            Title = quiz.Title,
+            Description = quiz.Description,
+            Subject = quiz.Subject,
+            TimeLimit = quiz.TimeLimit,
+            Questions = quiz.Questions.Select(q => new CreateQuestionRequest
+            {
+                Text = q.Text,
+                Type = q.Type,
+                Points = q.Points,
+                Order = q.Order,
+                ImageUrl = q.ImageUrl,
+                CorrectOptionIndex = q.Type == QuestionType.MultipleChoice && q.Options?.Any(o => o.IsCorrect) == true 
+                    ? q.Options.ToList().FindIndex(o => o.IsCorrect) 
+                    : -1,
+                Options = q.Options?.Select(o => new CreateOptionRequest
+                {
+                    Text = o.Text,
+                    IsCorrect = o.IsCorrect,
+                    Order = o.Order
+                }).ToList(),
+                Answers = q.Answers?.Select(a => new CreateAnswerRequest
+                {
+                    Text = a.Text,
+                    IsCaseSensitive = a.IsCaseSensitive,
+                    FuzzyMatchThreshold = a.FuzzyMatchThreshold
+                }).ToList()
+            }).ToList()
+        };
+        showCreateForm = true;
+        StateHasChanged();
+    }
+
+    private void BackToQuizList()
+    {
+        currentQuiz = null;
+        currentQuestionIndex = 0;
+        quizCompleted = false;
+        selectedAnswers.Clear();
+        selectedCheckboxAnswers.Clear();
+        StateHasChanged();
+    }
+
+    private async Task DeleteQuiz(QuizResponse quiz)
+    {
+        if (await QuizService.DeleteQuizAsync(quiz.Id))
+        {
+            quizzes.Remove(quiz);
+            quizCompletionStatus.Remove(quiz.Id);
+            StateHasChanged();
+        }
+    }
+
+    private void AddQuestion()
+    {
+        var newQuestion = new CreateQuestionRequest
+        {
+            Text = "",
+            Type = QuestionType.MultipleChoice,
+            Points = 1,
+            Order = newQuiz.Questions.Count,
+            Options = new List<CreateOptionRequest>(),
+            Answers = new List<CreateAnswerRequest>()
+        };
+        
+        // Add default options for multiple choice questions
+        newQuestion.Options.Add(new CreateOptionRequest
+        {
+            Text = "",
+            IsCorrect = true, // First option is correct by default
+            Order = 0
+        });
+        newQuestion.Options.Add(new CreateOptionRequest
+        {
+            Text = "",
+            IsCorrect = false,
+            Order = 1
+        });
+        
+        newQuiz.Questions.Add(newQuestion);
+        StateHasChanged();
+    }
+
+    private void RemoveQuestion(int questionIndex)
+    {
+        if (questionIndex >= 0 && questionIndex < newQuiz.Questions.Count)
+        {
+            newQuiz.Questions.RemoveAt(questionIndex);
+            // Update order
+            for (int i = 0; i < newQuiz.Questions.Count; i++)
+            {
+                newQuiz.Questions[i].Order = i;
+            }
+            StateHasChanged();
+        }
+    }
+
+    private void AddOption(int questionIndex)
+    {
+        if (questionIndex >= 0 && questionIndex < newQuiz.Questions.Count)
+        {
+            var question = newQuiz.Questions[questionIndex];
+            if (question.Options == null)
+                question.Options = new List<CreateOptionRequest>();
+            
+            question.Options.Add(new CreateOptionRequest
+            {
+                Text = "",
+                IsCorrect = false,
+                Order = question.Options.Count
+            });
+            
+            // Update the correct option index dropdown if this is a multiple choice question
+            if (question.Type == QuestionType.MultipleChoice)
+            {
+                StateHasChanged();
+            }
+            StateHasChanged();
+        }
+    }
+
+    private void RemoveOption(int questionIndex, int optionIndex)
+    {
+        if (questionIndex >= 0 && questionIndex < newQuiz.Questions.Count)
+        {
+            var question = newQuiz.Questions[questionIndex];
+            if (question.Options != null && optionIndex >= 0 && optionIndex < question.Options.Count)
+            {
+                // If we're removing the correct option for multiple choice, reset the correct option index
+                if (question.Type == QuestionType.MultipleChoice && question.CorrectOptionIndex == optionIndex)
+                {
+                    question.CorrectOptionIndex = -1;
+                }
+                else if (question.Type == QuestionType.MultipleChoice && question.CorrectOptionIndex > optionIndex)
+                {
+                    // Adjust the correct option index if we're removing an option before it
+                    question.CorrectOptionIndex--;
+                }
+                
+                question.Options.RemoveAt(optionIndex);
+                // Update order
+                for (int i = 0; i < question.Options.Count; i++)
+                {
+                    question.Options[i].Order = i;
+                }
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void AddAnswer(int questionIndex)
+    {
+        if (questionIndex >= 0 && questionIndex < newQuiz.Questions.Count)
+        {
+            var question = newQuiz.Questions[questionIndex];
+            if (question.Answers == null)
+                question.Answers = new List<CreateAnswerRequest>();
+            
+            question.Answers.Add(new CreateAnswerRequest
+            {
+                Text = "",
+                IsCaseSensitive = false,
+                FuzzyMatchThreshold = 80
+            });
+            StateHasChanged();
+        }
+    }
+
+    private void RemoveAnswer(int questionIndex, int answerIndex)
+    {
+        if (questionIndex >= 0 && questionIndex < newQuiz.Questions.Count)
+        {
+            var question = newQuiz.Questions[questionIndex];
+            if (question.Answers != null && answerIndex >= 0 && answerIndex < question.Answers.Count)
+            {
+                question.Answers.RemoveAt(answerIndex);
+                StateHasChanged();
+            }
+        }
+    }
+
+    private void OnQuestionTypeChanged(int questionIndex, ChangeEventArgs e)
+    {
+        if (questionIndex >= 0 && questionIndex < newQuiz.Questions.Count)
+        {
+            var question = newQuiz.Questions[questionIndex];
+            
+            // Update the question type from the event
+            if (e.Value != null && Enum.TryParse<QuestionType>(e.Value.ToString(), out var newType))
+            {
+                question.Type = newType;
+            }
+            
+            // Clear existing options and answers when changing question type
+            question.Options?.Clear();
+            question.Answers?.Clear();
+            question.CorrectOptionIndex = -1;
+            
+            // Add default options based on new question type
+            if (question.Type == QuestionType.MultipleChoice || question.Type == QuestionType.Checkbox)
+            {
+                if (question.Options == null) question.Options = new List<CreateOptionRequest>();
+                
+                question.Options.Add(new CreateOptionRequest
+                {
+                    Text = "",
+                    IsCorrect = question.Type == QuestionType.MultipleChoice, // Only true for multiple choice
+                    Order = 0
+                });
+                question.Options.Add(new CreateOptionRequest
+                {
+                    Text = "",
+                    IsCorrect = false,
+                    Order = 1
+                });
+            }
+            else
+            {
+                if (question.Answers == null) question.Answers = new List<CreateAnswerRequest>();
+                
+                question.Answers.Add(new CreateAnswerRequest
+                {
+                    Text = "",
+                    IsCaseSensitive = false,
+                    FuzzyMatchThreshold = 80
+                });
+            }
+            
+            StateHasChanged();
+        }
+    }
+
+    private async Task SaveQuiz()
+    {
+        validationMessage = null;
+        
+        if (string.IsNullOrWhiteSpace(newQuiz.Title) || string.IsNullOrWhiteSpace(newQuiz.Subject))
+        {
+            validationMessage = "Please fill in both title and subject fields.";
+            StateHasChanged();
+            return;
+        }
+
+        // Validate questions
+        foreach (var question in newQuiz.Questions)
+        {
+            if (string.IsNullOrWhiteSpace(question.Text))
+            {
+                validationMessage = "All questions must have text.";
+                StateHasChanged();
+                return; // Question text is required
+            }
+            
+            if (question.Type == QuestionType.MultipleChoice)
+            {
+                if (question.Options?.Count < 2)
+                {
+                    validationMessage = "Multiple choice questions must have at least 2 options.";
+                    StateHasChanged();
+                    return; // Multiple choice questions need at least 2 options
+                }
+                
+                // Check if all options have text
+                if (question.Options?.Any(o => string.IsNullOrWhiteSpace(o.Text)) == true)
+                {
+                    return; // All options must have text
+                }
+                
+                // For multiple choice, ensure exactly one option is correct
+                if (question.CorrectOptionIndex >= 0 && question.CorrectOptionIndex < question.Options?.Count)
+                {
+                    for (int i = 0; i < question.Options.Count; i++)
+                    {
+                        question.Options[i].IsCorrect = (i == question.CorrectOptionIndex);
+                    }
+                }
+                else
+                {
+                    // If no correct option is selected, make the first option correct by default
+                    if (question.Options?.Count > 0)
+                    {
+                        for (int i = 0; i < question.Options.Count; i++)
+                        {
+                            question.Options[i].IsCorrect = (i == 0);
+                        }
+                    }
+                }
+            }
+            else if (question.Type == QuestionType.Checkbox)
+            {
+                if (question.Options?.Count < 2)
+                {
+                    validationMessage = "Checkbox questions must have at least 2 options.";
+                    StateHasChanged();
+                    return; // Checkbox questions need at least 2 options
+                }
+                
+                // Check if all options have text
+                if (question.Options?.Any(o => string.IsNullOrWhiteSpace(o.Text)) == true)
+                {
+                    validationMessage = "All options must have text.";
+                    StateHasChanged();
+                    return; // All options must have text
+                }
+                
+                // For checkbox questions, ensure at least one option is correct
+                if (question.Options?.Any(o => o.IsCorrect) != true)
+                {
+                    // If no options are marked as correct, make the first option correct by default
+                    if (question.Options?.Count > 0)
+                    {
+                        question.Options[0].IsCorrect = true;
+                    }
+                }
+            }
+            else if (question.Type == QuestionType.ShortAnswer)
+            {
+                if (question.Answers?.Count < 1)
+                {
+                    validationMessage = "Short answer questions must have at least one correct answer.";
+                    StateHasChanged();
+                    return; // Short answer questions need at least one correct answer
+                }
+                
+                // Check if all answers have text
+                if (question.Answers?.Any(a => string.IsNullOrWhiteSpace(a.Text)) == true)
+                {
+                    validationMessage = "All answers must have text.";
+                    StateHasChanged();
+                    return; // All answers must have text
+                }
+            }
+        }
+
+        QuizResponse? result = null;
+        if (editingQuiz != null)
+        {
+            result = await QuizService.UpdateQuizAsync(editingQuiz.Id, newQuiz);
+        }
+        else
+        {
+            result = await QuizService.CreateQuizAsync(newQuiz);
+        }
+
+        if (result != null)
+        {
+            await LoadQuizzes();
+            await LoadQuizCompletionStatuses();
+            CancelEdit();
+            StateHasChanged();
+        }
+    }
+
+    private void CancelEdit()
+    {
+        showCreateForm = false;
+        editingQuiz = null;
+        validationMessage = null;
+        newQuiz = new CreateQuizRequest
+        {
+            Title = "",
+            Description = "",
+            Subject = "",
+            TimeLimit = 0,
+            Questions = new List<CreateQuestionRequest>()
+        };
+        StateHasChanged();
+    }
+}
