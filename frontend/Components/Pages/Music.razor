@@ -59,7 +59,6 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 12px;
         margin: 15px 0;
     }
 
@@ -84,55 +83,132 @@
     }
 
     .play-btn {
-        width: 60px;
-        height: 60px;
+        width: 80px;
+        height: 80px;
         background: linear-gradient(135deg, #e74c3c, #c0392b);
-        font-size: 1.5rem;
-    }
-
-    .progress-container {
-        margin: 15px 0;
-    }
-
-    .progress-bar {
-        width: 100%;
-        height: 6px;
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 3px;
-        cursor: pointer;
+        font-size: 2rem;
         position: relative;
-    }
-
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #3498db, #9b59b6);
-        border-radius: 3px;
-        transition: width 0.1s ease;
-    }
-
-    .time-display {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.8rem;
-        color: #bdc3c7;
-        margin-top: 5px;
-    }
-
-    .volume-container {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin: 12px 0;
-    }
-
-    .volume-slider {
-        flex: 1;
-        height: 4px;
-        background: rgba(255, 255, 255, 0.2);
-        border-radius: 2px;
-        outline: none;
+        overflow: hidden;
+        box-shadow: 
+            0 8px 25px rgba(231, 76, 60, 0.4),
+            0 0 0 0 rgba(231, 76, 60, 0.7);
+        border: 3px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         cursor: pointer;
     }
+
+    .play-btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        transition: all 0.6s ease;
+    }
+
+    .play-btn:hover::before {
+        width: 100%;
+        height: 100%;
+    }
+
+    .play-btn:hover {
+        transform: scale(1.15) rotate(5deg);
+        background: linear-gradient(135deg, #c0392b, #e74c3c);
+    }
+
+    .play-btn:active {
+        transform: scale(1.05) rotate(2deg);
+        box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+    }
+
+    .play-btn:disabled {
+        opacity: 0.6;
+        transform: none;
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+        cursor: not-allowed;
+    }
+
+    .play-btn:disabled:hover {
+        transform: none;
+        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
+    }
+
+    /* Pulsing animation when playing */
+    .play-btn.playing {
+        animation: pulse 2s infinite;
+    }
+
+    @@keyframes pulse {
+        0% {
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+        50% {
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4), 0 0 0 10px rgba(231, 76, 60, 0.1);
+        }
+        100% {
+            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
+        }
+    }
+
+    /* Icon animations */
+    .play-btn .play-icon {
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .play-btn:hover .play-icon {
+        transform: scale(1.1);
+    }
+
+    .play-btn .pause-icon {
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+    .play-btn:hover .pause-icon {
+        transform: scale(1.1);
+    }
+
+    /* Ripple effect */
+    .play-btn::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .play-btn:active::after {
+        width: 300px;
+        height: 300px;
+    }
+
+    /* Glow effect */
+    .play-btn:hover {
+        box-shadow: 
+            0 12px 35px rgba(231, 76, 60, 0.6),
+            0 0 20px rgba(231, 76, 60, 0.8),
+            0 0 40px rgba(231, 76, 60, 0.4);
+    }
+
+    /* Focus state for accessibility */
+    .play-btn:focus {
+        outline: none;
+        box-shadow: 
+            0 8px 25px rgba(231, 76, 60, 0.4),
+            0 0 0 4px rgba(231, 76, 60, 0.3);
+    }
+
+
 
     .song-list {
         max-height: 300px;
@@ -677,6 +753,10 @@
         background: linear-gradient(135deg, #3498db, #2980b9);
     }
 
+    .toast-notification.error {
+        background: linear-gradient(135deg, #e74c3c, #c0392b);
+    }
+
     /* Responsive Design */
     @@media (max-width: 768px) {
         .music-player-container {
@@ -726,9 +806,13 @@
         }
 
         .play-btn {
-            width: 50px;
-            height: 50px;
-            font-size: 1.2rem;
+            width: 70px;
+            height: 70px;
+            font-size: 1.8rem;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.1) rotate(3deg);
         }
     }
 </style>
@@ -754,13 +838,14 @@
         
         <div class="sidebar-controls">
             <button class="btn btn-sm btn-primary" @onclick="TogglePlayPause" disabled="@(currentSong == null)">
-                @(isPlaying ? "Pause" : "Play")
-            </button>
-            <button class="btn btn-sm btn-secondary" @onclick="PreviousSong" disabled="@(songs.Count == 0 || currentIndex <= 0)">
-                Prev
-            </button>
-            <button class="btn btn-sm btn-secondary" @onclick="NextSong" disabled="@(songs.Count == 0 || currentIndex >= songs.Count - 1)">
-                Next
+                @if (isPlaying)
+                {
+                    <span>⏸️</span>
+                }
+                else
+                {
+                    <span>▶️</span>
+                }
             </button>
         </div>
         
@@ -816,8 +901,6 @@ else
     <!-- Audio Element (Hidden) -->
     <audio @ref="audioElement" 
            @onended="OnSongEnded"
-           @ontimeupdate="OnTimeUpdate"
-           @onloadedmetadata="OnLoadedMetadata"
            @onplay="OnPlay"
            @onpause="OnPause">
     </audio>
@@ -827,35 +910,19 @@ else
 
     <!-- Player Controls -->
     <div class="player-controls">
-        <button class="control-btn" @onclick="PreviousSong" disabled="@(songs.Count == 0 || currentIndex <= 0)">
-            Prev
-        </button>
-        <button class="control-btn play-btn" @onclick="TogglePlayPause" disabled="@(currentSong == null)">
-            @(isPlaying ? "Pause" : "Play")
-        </button>
-        <button class="control-btn" @onclick="NextSong" disabled="@(songs.Count == 0 || currentIndex >= songs.Count - 1)">
-            Next
+        <button class="control-btn play-btn @(isPlaying ? "playing" : "")" @onclick="TogglePlayPause" disabled="@(currentSong == null)">
+            @if (isPlaying)
+            {
+                <span class="pause-icon">⏸️</span>
+            }
+            else
+            {
+                <span class="play-icon">▶️</span>
+            }
         </button>
     </div>
 
-    <!-- Progress Bar -->
-    <div class="progress-container">
-        <div class="progress-bar" @onclick="SeekTo">
-            <div class="progress-fill" style="width: @(duration > 0 ? (currentTime / duration * 100) : 0)%"></div>
-        </div>
-        <div class="time-display">
-            <span>@FormatTime(currentTime)</span>
-            <span>@FormatTime(duration)</span>
-        </div>
-    </div>
 
-    <!-- Volume Control -->
-    <div class="volume-container">
-        <span>🔊</span>
-        <input type="range" class="volume-slider" min="0" max="1" step="0.1" 
-               value="@volume" @oninput="OnVolumeInput" />
-        <span>🔊</span>
-    </div>
 
     <!-- Upload Section -->
     <div class="upload-section">
@@ -962,7 +1029,7 @@ else
                     <div class="external-song-item" @onclick="() => PlayExternalSong(result)">
                         <div class="song-details">
                             <h6>@result.Title</h6>
-                            <p>@result.Artist - @result.Duration</p>
+                            <p>@result.Artist</p>
                             <small class="source-info">Source: @result.Source</small>
                         </div>
                         <div class="song-actions">
@@ -1000,7 +1067,7 @@ else
                 <div class="song-item @(song.Id == currentSong?.Id ? "active" : "")" @onclick="() => PlaySong(song)">
                     <div class="song-details">
                         <h6>@song.Title</h6>
-                        <p>@song.Artist - @FormatDuration(song.Duration)</p>
+                        <p>@song.Artist</p>
                     </div>
                     <div class="song-actions">
                         <button class="action-btn" @onclick="() => EditSong(song)" title="Edit">
@@ -1034,11 +1101,7 @@ else
     // State
     private List<Song> songs = new();
     private Song? currentSong;
-    private int currentIndex = -1;
     private bool isPlaying = false;
-    private double currentTime = 0;
-    private double duration = 0;
-    private double volume = 0.7;
     private bool isLoading = false;
     private bool isUploading = false;
     
@@ -1095,6 +1158,7 @@ else
         MusicService.CurrentSongChanged += OnCurrentSongChanged;
         MusicService.PlayStateChanged += OnPlayStateChanged;
     }
+
 
     public void Dispose()
     {
@@ -1174,6 +1238,11 @@ else
             
             // Refresh songs list
             await LoadSongs();
+            await ShowToast($"Successfully uploaded '{uploadedSong.Title}'!", "success");
+        }
+        else
+        {
+            await ShowToast("Failed to upload song. Please try again.", "error");
         }
 
         isUploading = false;
@@ -1183,7 +1252,6 @@ else
     private async Task PlaySong(Song song)
     {
         currentSong = song;
-        currentIndex = songs.FindIndex(s => s.Id == song.Id);
         
         if (audioElement.Context != null)
         {
@@ -1263,57 +1331,19 @@ else
         StateHasChanged();
     }
 
-    private async Task NextSong()
-    {
-        if (currentIndex < songs.Count - 1)
-        {
-            await PlaySong(songs[currentIndex + 1]);
-        }
-    }
 
-    private async Task PreviousSong()
-    {
-        if (currentIndex > 0)
-        {
-            await PlaySong(songs[currentIndex - 1]);
-        }
-    }
 
-    private async Task SeekTo(MouseEventArgs e)
-    {
-        if (audioElement.Context != null && duration > 0)
-        {
-            var rect = await JSRuntime.InvokeAsync<object>("getElementRect", ".progress-bar");
-            // This would need more complex JavaScript to get the exact click position
-            // For now, we'll implement a simple version
-        }
-    }
-
-    private async Task OnVolumeInput(ChangeEventArgs e)
-    {
-        volume = double.Parse(e.Value?.ToString() ?? "0.7");
-        if (audioElement.Context != null)
-        {
-            await JSRuntime.InvokeVoidAsync("setAudioVolume", audioElement, volume);
-        }
-    }
 
     private async Task EditSong(Song song)
     {
-        // Simple inline editing - you could make this more sophisticated
-        var newTitle = await JSRuntime.InvokeAsync<string>("prompt", "Enter new title:", song.Title);
-        if (!string.IsNullOrEmpty(newTitle) && newTitle != song.Title)
-        {
-            var request = new UpdateSongRequest { Title = newTitle };
-            await MusicService.UpdateSongAsync(song.Id, request);
-            await LoadSongs();
-        }
+        // For now, we'll skip editing since we removed the prompt
+        // You can implement a modal or inline editing UI later
+        await ShowToast("Song editing feature coming soon!", "info");
     }
 
     private async Task DeleteSong(Song song)
     {
-        var confirmed = await JSRuntime.InvokeAsync<bool>("confirm", $"Are you sure you want to delete '{song.Title}'?");
-        if (confirmed)
+        try
         {
             await MusicService.DeleteSongAsync(song.Id);
             await LoadSongs();
@@ -1322,9 +1352,15 @@ else
             if (currentSong?.Id == song.Id)
             {
                 currentSong = null;
-                currentIndex = -1;
                 isPlaying = false;
             }
+            
+            await ShowToast($"Deleted '{song.Title}' successfully!", "success");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error deleting song: {ex.Message}");
+            await ShowToast("Error deleting song. Please try again.", "error");
         }
     }
 
@@ -1352,15 +1388,6 @@ else
         StateHasChanged();
     }
 
-    private void OnTimeUpdate()
-    {
-        // This will be handled by JavaScript
-    }
-
-    private void OnLoadedMetadata()
-    {
-        // This will be handled by JavaScript
-    }
 
     private void OnPlay()
     {
@@ -1374,16 +1401,6 @@ else
         StateHasChanged();
     }
 
-    private string FormatTime(double seconds)
-    {
-        var timeSpan = TimeSpan.FromSeconds(seconds);
-        return $"{timeSpan.Minutes:D2}:{timeSpan.Seconds:D2}";
-    }
-
-    private string FormatDuration(TimeSpan duration)
-    {
-        return $"{duration.Minutes:D2}:{duration.Seconds:D2}";
-    }
 
 
     private async Task SearchExternalMusic()
@@ -1403,7 +1420,7 @@ else
         catch (Exception ex)
         {
             Console.WriteLine($"Error searching external music: {ex.Message}");
-            await JSRuntime.InvokeVoidAsync("alert", "Error searching for music. Please try again.");
+            await ShowToast("Error searching for music. Please try again.", "error");
         }
         finally
         {
@@ -1577,7 +1594,7 @@ else
         catch (Exception ex)
         {
             Console.WriteLine($"Error playing external song: {ex.Message}");
-            await JSRuntime.InvokeVoidAsync("alert", "Error playing song. Please try again.");
+            await ShowToast("Error playing song. Please try again.", "error");
         }
     }
 
@@ -1612,7 +1629,7 @@ else
         catch (Exception ex)
         {
             Console.WriteLine($"Error playing YouTube video: {ex.Message}");
-            await JSRuntime.InvokeVoidAsync("alert", "Error playing YouTube video. Please try again.");
+            await ShowToast("Error playing YouTube video. Please try again.", "error");
         }
     }
 
@@ -1652,7 +1669,7 @@ else
         catch (Exception ex)
         {
             Console.WriteLine($"Error adding song to library: {ex.Message}");
-            await JSRuntime.InvokeVoidAsync("alert", "Error adding song to library. Please try again.");
+            await ShowToast("Error adding song to library. Please try again.", "error");
         }
     }
 

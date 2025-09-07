@@ -1,5 +1,6 @@
 @using FocusNest.Components.Services
 @inject AuthService AuthService
+@inject NavigationManager Navigation
 
 <style>
 .app-header {
@@ -296,7 +297,7 @@
         <!-- Right Side - Header Controls -->
         <div class="header-controls">
             <!-- Settings Button -->
-            <button class="settings-btn" @onclick="OpenSettings" title="Settings">
+            <button class="settings-btn" @onclick="OpenSettings" title="Account Settings">
                 <span class="settings-icon">⚙️</span>
             </button>
         </div>
@@ -306,8 +307,6 @@
 @code {
     private void OpenSettings()
     {
-        // TODO: Implement settings modal or navigation
-        // For now, you can navigate to a settings page or open a modal
-        Console.WriteLine("Settings clicked");
+        Navigation.NavigateTo("/account");
     }
 }
