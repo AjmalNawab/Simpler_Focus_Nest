@@ -4,6 +4,7 @@
 @inject IJSRuntime JSRuntime
 
 <PageTitle>FocusNest - Your Productivity Companion</PageTitle>
+<link href="css/home.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
 
 <div class="home-page">
 
@@ -12,60 +13,82 @@
     <!-- Authenticated User Dashboard -->
     <div class="dashboard-container">
         <div class="welcome-header">
-            <h1 class="welcome-title">Welcome back to FocusNest! ☕</h1>
-            <p class="welcome-subtitle">Ready to boost your productivity? Let's get focused!</p>
+            <div class="welcome-badge">
+                <span class="welcome-icon">✨</span>
+                <span>Welcome back!</span>
+            </div>
+            <h1 class="welcome-title">Ready to focus?</h1>
+            <p class="welcome-subtitle">Let's make today productive and meaningful</p>
         </div>
 
         <!-- Quick Access Grid -->
         <div class="quick-access-grid">
-            <div class="quick-access-card" @onclick="@(() => NavigateTo("/pomodoro"))">
-                <div class="card-icon">⏰</div>
+            <div class="quick-access-card pomodoro-card" @onclick="@(() => NavigateTo("/pomodoro"))">
+                <div class="card-icon-wrapper">
+                    <div class="card-icon">⏱️</div>
+                    <div class="card-glow"></div>
+                </div>
                 <h3>Pomodoro Timer</h3>
                 <p>Stay focused with timed work sessions</p>
-                <div class="card-hover-effect"></div>
+                <div class="card-arrow">→</div>
             </div>
 
-            <div class="quick-access-card" @onclick="@(() => NavigateTo("/quickadd"))">
-                <div class="card-icon">✏</div>
+            <div class="quick-access-card task-card" @onclick="@(() => NavigateTo("/quickadd"))">
+                <div class="card-icon-wrapper">
+                    <div class="card-icon">📝</div>
+                    <div class="card-glow"></div>
+                </div>
                 <h3>Quick Task Creator</h3>
                 <p>Capture your thoughts instantly</p>
-                <div class="card-hover-effect"></div>
+                <div class="card-arrow">→</div>
             </div>
 
-            <div class="quick-access-card" @onclick="@(() => NavigateTo("/music"))">
-                <div class="card-icon">🎵</div>
+            <div class="quick-access-card music-card" @onclick="@(() => NavigateTo("/music"))">
+                <div class="card-icon-wrapper">
+                    <div class="card-icon">🎵</div>
+                    <div class="card-glow"></div>
+                </div>
                 <h3>Focus Music</h3>
                 <p>Curated sounds for concentration</p>
-                <div class="card-hover-effect"></div>
+                <div class="card-arrow">→</div>
             </div>
 
-            <div class="quick-access-card" @onclick="@(() => NavigateTo("/account"))">
-                <div class="card-icon">⚙</div>
+            <div class="quick-access-card account-card" @onclick="@(() => NavigateTo("/account"))">
+                <div class="card-icon-wrapper">
+                    <div class="card-icon">⚙️</div>
+                    <div class="card-glow"></div>
+                </div>
                 <h3>Account Settings</h3>
                 <p>Manage your profile and preferences</p>
-                <div class="card-hover-effect"></div>
+                <div class="card-arrow">→</div>
             </div>
 
-            <div class="quick-access-card" @onclick="@(() => NavigateTo("/flashcards"))">
-                <div class="card-icon">📚</div>
+            <div class="quick-access-card study-card" @onclick="@(() => NavigateTo("/flashcards"))">
+                <div class="card-icon-wrapper">
+                    <div class="card-icon">📚</div>
+                    <div class="card-glow"></div>
+                </div>
                 <h3>Study Flash Cards</h3>
                 <p>Create and review cards for effective learning</p>
-                <div class="card-hover-effect"></div>
+                <div class="card-arrow">→</div>
             </div>
 
-            <div class="quick-access-card" @onclick="@(() => NavigateTo("/quizquest"))">
-                <div class="card-icon">🎓</div>
+            <div class="quick-access-card quiz-card" @onclick="@(() => NavigateTo("/quizquest"))">
+                <div class="card-icon-wrapper">
+                    <div class="card-icon">🧠</div>
+                    <div class="card-glow"></div>
+                </div>
                 <h3>Quiz Quest</h3>
                 <p>Test your knowledge with interactive quizzes</p>
-                <div class="card-hover-effect"></div>
+                <div class="card-arrow">→</div>
             </div>
         </div>
 
         <!-- Logout Section -->
         <div class="logout-section">
             <button @onclick="Logout" class="btn btn-outline logout-btn">
-                <span class="btn-icon">🚪</span>
-                Sign Out
+                <span class="btn-icon">👋</span>
+                <span>Sign Out</span>
             </button>
         </div>
     </div>
@@ -76,9 +99,13 @@ else
     <div class="landing-container">
         <!-- Hero Section -->
         <section class="hero-section">
+            <div class="hero-background">
+                <div class="hero-gradient"></div>
+                <div class="hero-particles"></div>
+            </div>
             <div class="hero-content">
                 <div class="hero-badge">
-                    <span class="badge-icon">⭐</span>
+                    <span class="badge-icon">✨</span>
                     <span class="badge-text">Neurodivergent-Friendly</span>
                 </div>
                 <h1 class="hero-title">FocusNest</h1>
@@ -90,110 +117,159 @@ else
                 <div class="hero-actions">
                     <a href="/signup" class="btn btn-primary hero-btn">
                         <span class="btn-icon">🚀</span>
-                        Get Started Free
+                        <span>Get Started Free</span>
                     </a>
                     <a href="/login" class="btn btn-outline hero-btn">
-                        <span class="btn-icon">🔐</span>
-                        Sign In
+                        <span class="btn-icon">👋</span>
+                        <span>Sign In</span>
                     </a>
                 </div>
             </div>
-            <div class="hero-visual">
-                <div class="floating-elements">
-                    <div class="floating-icon">🍅</div>
-                    <div class="floating-icon">📝</div>
-                    <div class="floating-icon">🎵</div>
-                    <div class="floating-icon">⏰</div>
-                    <div class="floating-icon">📚</div>
-                </div>
-            </div>
+        
         </section>
 
         <!-- Features Section -->
-        <section class="features-section scroll-animate" id="features">
-            <h2 class="section-title">Why FocusNest Works</h2>
+        <section class="features-section" id="features">
+            <div class="section-header">
+                <h2 class="section-title">Why FocusNest Works</h2>
+                <p class="section-subtitle">Built with neurodivergent minds in mind</p>
+            </div>
             <div class="features-grid">
-                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
-                    <div class="feature-icon">🧠</div>
+                <div class="feature-card brain-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="card-icon-wrapper">
+                        <div class="feature-icon">🧠</div>
+                        <div class="card-glow"></div>
+                    </div>
                     <h3 class="feature-title">Brain-Friendly Design</h3>
-                    <p class="feature-description">Built with neurodivergent needs in mind. Simple, clear, and distraction-free interface that works with your brain, not against it.</p>
-                    <div class="card-hover-effect"></div>
+                    <p class="feature-description">Simple, clear, and distraction-free interface that works with your brain, not against it.</p>
+                    <div class="card-arrow">→</div>
                 </div>
 
-                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
-                    <div class="feature-icon">⏰</div>
+                <div class="feature-card time-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="card-icon-wrapper">
+                        <div class="feature-icon">⏱️</div>
+                        <div class="card-glow"></div>
+                    </div>
                     <h3 class="feature-title">Smart Time Management</h3>
                     <p class="feature-description">Pomodoro technique with customizable intervals. Perfect for maintaining focus without burnout.</p>
-                    <div class="card-hover-effect"></div>
+                    <div class="card-arrow">→</div>
                 </div>
 
-                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
-                    <div class="feature-icon">🎯</div>
+                <div class="feature-card task-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="card-icon-wrapper">
+                        <div class="feature-icon">📝</div>
+                        <div class="card-glow"></div>
+                    </div>
                     <h3 class="feature-title">Task Capture</h3>
                     <p class="feature-description">Quick task creation that captures your thoughts before they slip away. Never lose a brilliant idea again.</p>
-                    <div class="card-hover-effect"></div>
+                    <div class="card-arrow">→</div>
                 </div>
 
-                <div class="feature-card" @onclick="@(() => ScrollToSection("features"))">
-                    <div class="feature-icon">🎧</div>
+                <div class="feature-card music-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="card-icon-wrapper">
+                        <div class="feature-icon">🎵</div>
+                        <div class="card-glow"></div>
+                    </div>
                     <h3 class="feature-title">Focus Music</h3>
                     <p class="feature-description">Curated ambient sounds and focus music scientifically proven to enhance concentration and reduce distractions.</p>
-                    <div class="card-hover-effect"></div>
+                    <div class="card-arrow">→</div>
                 </div>
 
-                <div class="feature-card" @onclick="@(() => NavigateTo("/flashcards"))">
-                    <div class="feature-icon">📚</div>
+                <div class="feature-card study-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="card-icon-wrapper">
+                        <div class="feature-icon">📚</div>
+                        <div class="card-glow"></div>
+                    </div>
                     <h3 class="feature-title">Study Flash Cards</h3>
                     <p class="feature-description">Create and review flash cards for effective learning and memory retention. Perfect for studying and exam preparation.</p>
-                    <div class="card-hover-effect"></div>
+                    <div class="card-arrow">→</div>
                 </div>
-                <div class="feature-card" @onclick="@(() => NavigateTo("/quizquest"))">
-                    <div class="feature-icon">🎓</div>
+                <div class="feature-card quiz-card" @onclick="@(() => ScrollToSection("features"))">
+                    <div class="card-icon-wrapper">
+                        <div class="feature-icon">🧠</div>
+                        <div class="card-glow"></div>
+                    </div>
                     <h3 class="feature-title">Quiz Quest</h3>
                     <p class="feature-description">Test your knowledge with our interactive quizzes. Perfect for studying and exam preparation.</p>
-                    <div class="card-hover-effect"></div>
+                    <div class="card-arrow">→</div>
                 </div>
             </div>
         </section>
 
         <!-- Benefits Section -->
-        <section class="benefits-section scroll-animate" id="benefits">
-            <h2 class="section-title">Join Thousands of Focused Users</h2>
+        <section class="benefits-section" id="benefits">
+            <div class="section-header">
+                <h2 class="section-title">Join Thousands of Focused Users</h2>
+                <p class="section-subtitle">See what our community has achieved</p>
+            </div>
             <div class="benefits-grid">
-                <div class="benefit-item">
-                    <div class="benefit-icon">📈</div>
+                <div class="benefit-item productivity-benefit">
+                    <div class="benefit-icon-wrapper">
+                        <div class="benefit-icon">📈</div>
+                        <div class="benefit-glow"></div>
+                    </div>
                     <h3>Increased Productivity</h3>
                     <p>Users report 3x improvement in focus and task completion</p>
+                    <div class="benefit-stat">300%</div>
                 </div>
-                <div class="benefit-item">
-                    <div class="benefit-icon">😌</div>
+                <div class="benefit-item stress-benefit">
+                    <div class="benefit-icon-wrapper">
+                        <div class="benefit-icon">😌</div>
+                        <div class="benefit-glow"></div>
+                    </div>
                     <h3>Reduced Stress</h3>
                     <p>Better time management leads to less anxiety and overwhelm</p>
+                    <div class="benefit-stat">-60%</div>
                 </div>
-                <div class="benefit-item">
-                    <div class="benefit-icon">🎓</div>
+                <div class="benefit-item success-benefit">
+                    <div class="benefit-icon-wrapper">
+                        <div class="benefit-icon">🎓</div>
+                        <div class="benefit-glow"></div>
+                    </div>
                     <h3>Academic Success</h3>
                     <p>Perfect for students with ADHD, autism, and other neurodivergent conditions</p>
+                    <div class="benefit-stat">95%</div>
                 </div>
             </div>
         </section>
 
         <!-- CTA Section -->
-        <section class="cta-section scroll-animate" id="cta">
+        <section class="cta-section" id="cta">
+            <div class="cta-background">
+                <div class="cta-gradient"></div>
+                <div class="cta-pattern"></div>
+            </div>
             <div class="cta-content">
+                <div class="cta-badge">
+                    <span class="cta-badge-icon">🌟</span>
+                    <span>Join the Community</span>
+                </div>
                 <h2 class="cta-title">Ready to Transform Your Focus?</h2>
                 <p class="cta-description">Join the FocusNest community and discover what focused productivity feels like.</p>
                 <div class="cta-actions">
                     <a href="/signup" class="btn btn-primary cta-btn">
                         <span class="btn-icon">🚀</span>
-                        Start Your Free Journey
+                        <span>Start Your Free Journey</span>
                     </a>
                     <a href="/login" class="btn btn-outline cta-btn">
-                        <span class="btn-icon">🔐</span>
-                        Welcome Back
+                        <span class="btn-icon">👋</span>
+                        <span>Welcome Back</span>
                     </a>
                 </div>
-                <p class="cta-note">No credit card required • Free forever • Privacy-first</p>
+                <div class="cta-features">
+                    <div class="cta-feature">
+                        <span class="cta-feature-icon">💳</span>
+                        <span>No credit card required</span>
+                    </div>
+                    <div class="cta-feature">
+                        <span class="cta-feature-icon">♾️</span>
+                        <span>Free forever</span>
+                    </div>
+                    <div class="cta-feature">
+                        <span class="cta-feature-icon">🔒</span>
+                        <span>Privacy-first</span>
+                    </div>
+                </div>
             </div>
         </section>
     </div>

@@ -5,16 +5,14 @@
 
 <style>
 body{
-
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  background: #f8fafc;
 }
 .main-layout {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 100px); /* Subtract header height */
-  /* margin-top: 20px; */
+  height: calc(100vh - 80px); /* Subtract header height */
   position: fixed;
-  top: 100px; /* Position below header */
+  top: 80px; /* Position below header */
   left: 0;
   right: 0;
   bottom: 0;
@@ -23,7 +21,6 @@ body{
 .main-layout-column {
   display: flex;
   flex-direction: row;
-  gap: 20px; /* Gap between navbar and content columns */
   height: 100%;
 }
 .app-header {
@@ -36,17 +33,14 @@ body{
   width: 100%;
 }
 .navbar-column {
-  background-color: #f8f9fa; /* Light gray background for navbar */
+  background: #1e293b;
   min-width: 320px; /* Fixed width for navbar */
-  
-
-
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
   overflow: hidden; /* Prevent scrolling in navbar */
 }
 
 .content-column {
   flex: 1; /* Takes remaining space */
+  background: #f8fafc;
   /* padding: 20px; */
   height: 100%;
   overflow-y: auto; /* Make content column scrollable */

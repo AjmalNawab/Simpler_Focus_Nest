@@ -269,7 +269,29 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Add smooth hover transitions
   addSmoothHoverTransitions();
+
+  // Add cache busting for CSS
+  addCacheBusting();
 });
+
+// Add cache busting functionality
+function addCacheBusting() {
+  // Force reload CSS files
+  const links = document.querySelectorAll('link[rel="stylesheet"]');
+  links.forEach((link) => {
+    const href = link.href;
+    if (href.includes("home.css")) {
+      const newHref = href.split("?")[0] + "?v=" + Date.now();
+      link.href = newHref;
+    }
+  });
+}
+
+// Add global function to force CSS reload
+window.forceCSSReload = function () {
+  addCacheBusting();
+  console.log("CSS cache cleared and reloaded");
+};
 
 // Add smooth hover transitions
 function addSmoothHoverTransitions() {
@@ -313,13 +335,13 @@ window.addEventListener("load", function () {
 });
 
 // Task Management Alert System
-function showAlert(title, message, type = 'info') {
+function showAlert(title, message, type = "info") {
   // Remove existing alerts
-  const existingAlerts = document.querySelectorAll('.custom-alert');
-  existingAlerts.forEach(alert => alert.remove());
+  const existingAlerts = document.querySelectorAll(".custom-alert");
+  existingAlerts.forEach((alert) => alert.remove());
 
   // Create alert element
-  const alertDiv = document.createElement('div');
+  const alertDiv = document.createElement("div");
   alertDiv.className = `custom-alert alert alert-${type} alert-dismissible fade show`;
   alertDiv.style.cssText = `
     position: fixed;
@@ -335,25 +357,25 @@ function showAlert(title, message, type = 'info') {
   `;
 
   // Set alert content based on type
-  let icon = '';
-  let bgColor = '';
-  
-  switch(type) {
-    case 'success':
-      icon = '✅';
-      bgColor = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+  let icon = "";
+  let bgColor = "";
+
+  switch (type) {
+    case "success":
+      icon = "✅";
+      bgColor = "linear-gradient(135deg, #28a745 0%, #20c997 100%)";
       break;
-    case 'error':
-      icon = '❌';
-      bgColor = 'linear-gradient(135deg, #dc3545 0%, #e83e8c 100%)';
+    case "error":
+      icon = "❌";
+      bgColor = "linear-gradient(135deg, #dc3545 0%, #e83e8c 100%)";
       break;
-    case 'warning':
-      icon = '⚠️';
-      bgColor = 'linear-gradient(135deg, #ffc107 0%, #fd7e14 100%)';
+    case "warning":
+      icon = "⚠️";
+      bgColor = "linear-gradient(135deg, #ffc107 0%, #fd7e14 100%)";
       break;
     default:
-      icon = 'ℹ️';
-      bgColor = 'linear-gradient(135deg, #17a2b8 0%, #20c997 100%)';
+      icon = "ℹ️";
+      bgColor = "linear-gradient(135deg, #17a2b8 0%, #20c997 100%)";
   }
 
   alertDiv.innerHTML = `
@@ -372,7 +394,7 @@ function showAlert(title, message, type = 'info') {
   // Auto-remove after 5 seconds
   setTimeout(() => {
     if (alertDiv.parentNode) {
-      alertDiv.style.animation = 'slideOutRight 0.3s ease-in';
+      alertDiv.style.animation = "slideOutRight 0.3s ease-in";
       setTimeout(() => {
         if (alertDiv.parentNode) {
           alertDiv.remove();
@@ -382,9 +404,9 @@ function showAlert(title, message, type = 'info') {
   }, 5000);
 
   // Add close button functionality
-  const closeBtn = alertDiv.querySelector('.btn-close');
-  closeBtn.addEventListener('click', () => {
-    alertDiv.style.animation = 'slideOutRight 0.3s ease-in';
+  const closeBtn = alertDiv.querySelector(".btn-close");
+  closeBtn.addEventListener("click", () => {
+    alertDiv.style.animation = "slideOutRight 0.3s ease-in";
     setTimeout(() => {
       if (alertDiv.parentNode) {
         alertDiv.remove();
@@ -394,7 +416,7 @@ function showAlert(title, message, type = 'info') {
 }
 
 // Add CSS animations for alerts
-const style = document.createElement('style');
+const style = document.createElement("style");
 style.textContent = `
   @keyframes slideInRight {
     from {

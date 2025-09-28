@@ -16,10 +16,10 @@ namespace FocusNest.Components.Services
 
     public class FlashCardService : IFlashCardService
     {
-        private readonly HttpClient _httpClient;
+        private readonly AuthenticatedHttpClient _httpClient;
         private readonly string _baseUrl = "api/FlashCard";
 
-        public FlashCardService(HttpClient httpClient)
+        public FlashCardService(AuthenticatedHttpClient httpClient)
         {
             _httpClient = httpClient;
         }
@@ -81,7 +81,8 @@ namespace FocusNest.Components.Services
         {
             try
             {
-                var response = await _httpClient.PostAsJsonAsync(_baseUrl, flashCard);
+                var createDto = new { Question = flashCard.Question, Answer = flashCard.Answer };
+                var response = await _httpClient.PostAsJsonAsync(_baseUrl, createDto);
                 if (response.IsSuccessStatusCode)
                 {
                     var createdCard = await response.Content.ReadFromJsonAsync<FlashCard>();

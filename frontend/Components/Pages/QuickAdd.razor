@@ -1,23 +1,26 @@
 ﻿@page "/QuickAdd"
 @using FocusNest.Components.Pages.Models
 @using FocusNest.Components.Pages.Services
+@using FocusNest.Components.Services
 @inject ITaskService TaskService
 @inject IJSRuntime JSRuntime
+@inject AuthService AuthService
+@inject NavigationManager Navigation
 
 <link href="css/quickadd.css" rel="stylesheet" />
 
-<div class="gradient-box">
+<div class="quickadd-container">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-lg-10">
                 <!-- Header Section -->
                 <div class="text-center mb-5">
-                    <h1 class="display-4 fw-bold text-white mb-3">Task Management</h1>
-                    <p class="lead text-white-50">Organize your day with focused tasks</p>
+                    <h1 class="welcome-title mb-3">Task Management</h1>
+                    <p class="lead text-muted">Organize your day with focused tasks</p>
                 </div>
 
                 <!-- Daily Progress Card -->
-                <div class="card border-0 shadow-lg mb-4 bg-white bg-opacity-90">
+                <div class="card border-0 shadow-lg mb-4 bg-white">
                     <div class="card-body p-4">
                         <div class="row align-items-center">
                             <div class="col-md-8">
@@ -71,7 +74,7 @@
                 <!-- Add Task Form -->
                 @if (showForm && dailyCount.RemainingTasks > 0)
                 {
-                    <div class="card border-0 shadow-lg mb-4 bg-white bg-opacity-90">
+                    <div class="card border-0 shadow-lg mb-4 bg-white">
                         <div class="card-header bg-gradient-primary text-white border-0">
                             <h5 class="mb-0">
                                 <i class="fas fa-plus me-2"></i>Create New Task
@@ -164,11 +167,11 @@
                     else
                     {
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h3 class="text-white mb-0">
+                            <h3 class="text-dark mb-0">
                                 <i class="fas fa-list me-2"></i>Your Tasks
                             </h3>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-outline-light btn-sm" @onclick="RefreshTasks">
+                                <button class="btn btn-outline-primary btn-sm" @onclick="RefreshTasks">
                                     <i class="fas fa-sync-alt me-1"></i>Refresh
                                 </button>
                             </div>
@@ -198,6 +201,13 @@
 
     protected override async Task OnInitializedAsync()
     {
+        var isValidSession = await AuthService.ValidateCurrentSessionAsync();
+        if (!isValidSession)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
         await LoadDailyCount();
         await LoadTasks();
     }

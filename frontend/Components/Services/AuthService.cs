@@ -62,6 +62,9 @@ namespace FocusNest.Components.Services
         {
             try
             {
+                // Clear any existing authentication state before signing up
+                await ForceClearAuthAsync();
+                
                 var userDto = new { Username = username, Email = email, Password = password };
                 var response = await _httpClient.PostAsJsonAsync("/api/auth/signup", userDto);
                 
@@ -90,6 +93,9 @@ namespace FocusNest.Components.Services
         {
             try
             {
+                // Clear any existing authentication state before logging in
+                await ForceClearAuthAsync();
+                
                 var loginDto = new { Username = username, Password = password };
                 var response = await _httpClient.PostAsJsonAsync("/api/auth/login", loginDto);
                 
@@ -144,7 +150,7 @@ namespace FocusNest.Components.Services
                             Username = userProfile.Username,
                             Email = userProfile.Email
                         };
-                        // Update the stored user info
+                        // Update the stored user info only if the response is successful
                         await _localStorage.SetItemAsync("user", userInfo);
                         return userInfo;
                     }
@@ -167,6 +173,44 @@ namespace FocusNest.Components.Services
             await _localStorage.RemoveItemAsync("authToken");
             await _localStorage.RemoveItemAsync("user");
             AuthenticationStateChanged?.Invoke(false);
+        }
+
+        // Add a method to validate current session and ensure data integrity
+        public async Task<bool> ValidateCurrentSessionAsync()
+        {
+            try
+            {
+                var token = await _localStorage.GetItemAsync<string>("authToken");
+                var storedUser = await _localStorage.GetItemAsync<UserInfo>("user");
+                
+                if (string.IsNullOrEmpty(token) || storedUser == null)
+                {
+                    await ForceClearAuthAsync();
+                    return false;
+                }
+
+                // Verify the token is still valid by calling the backend
+                var response = await _httpClient.GetAsync("/api/auth/profile");
+                if (!response.IsSuccessStatusCode)
+                {
+                    await ForceClearAuthAsync();
+                    return false;
+                }
+
+                var userProfile = await response.Content.ReadFromJsonAsync<UserProfile>();
+                if (userProfile == null || userProfile.Id != storedUser.Id)
+                {
+                    await ForceClearAuthAsync();
+                    return false;
+                }
+
+                return true;
+            }
+            catch
+            {
+                await ForceClearAuthAsync();
+                return false;
+            }
         }
     }
 

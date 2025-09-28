@@ -4,69 +4,16 @@
 
 <style>
 .app-header {
-  background: linear-gradient(135deg, #ff6b6b 0%, #4ecdc4 25%, #45b7d1 50%, #96ceb4 75%, #feca57 100%);
-  background-size: 400% 400%;
-  height: 100px;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  height: 80px;
   z-index: 1000;
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   width: 100%;
-  box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.1),
-    0 8px 16px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  animation: gradientShift 8s ease-in-out infinite, headerGlow 4s ease-in-out infinite alternate;
-  position: relative;
-  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
-}
-
-
-.app-header::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: 
-    radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 80% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
-    linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
-  pointer-events: none;
-  animation: lightSweep 6s ease-in-out infinite;
-}
-
-@@keyframes gradientShift {
-  0%, 100% { background-position: 0% 50%; }
-  25% { background-position: 100% 50%; }
-  50% { background-position: 100% 100%; }
-  75% { background-position: 0% 100%; }
-}
-
-@@keyframes headerGlow {
-  0% { box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.1),
-    0 8px 16px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
-    0 0 30px rgba(255, 107, 107, 0.3); }
-  100% { box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.1),
-    0 8px 16px rgba(0, 0, 0, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
-    0 0 50px rgba(78, 205, 196, 0.4); }
-}
-
-@@keyframes lightSweep {
-  0%, 100% { opacity: 0.3; transform: translateX(-100%); }
-  50% { opacity: 0.8; transform: translateX(100%); }
 }
 
 .header-container {
@@ -74,7 +21,7 @@
   justify-content: space-between;
   align-items: center;
   height: 100%;
-  padding: 0 30px;
+  padding: 0 2rem;
   max-width: 1400px;
   margin: 0 auto;
 }
@@ -82,174 +29,73 @@
 .project-brand {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 1rem;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  padding: 10px 20px;
-  border-radius: 25px;
+  transition: all 0.3s ease;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.project-brand::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-  border-radius: 25px;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
 .project-brand:hover {
-  transform: scale(1.05) translateY(-2px);
-  box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.2),
-    0 8px 20px rgba(0, 0, 0, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
   background: rgba(255, 255, 255, 0.15);
-}
-
-.project-brand:hover::before {
-  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.3);
 }
 
 .project-icon {
-  font-size: 2.8rem;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
-  animation: float 3s ease-in-out infinite, iconGlow 2s ease-in-out infinite alternate;
-  position: relative;
-  z-index: 1;
-}
-
-.project-icon::after {
-  content: '☕';
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0.3;
-  filter: blur(8px);
-  animation: iconShadow 3s ease-in-out infinite;
-}
-
-@@keyframes float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-8px) rotate(2deg); }
-}
-
-@@keyframes iconGlow {
-  0% { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 20px rgba(255, 255, 255, 0.3)); }
-  100% { filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4)) drop-shadow(0 0 30px rgba(255, 255, 255, 0.6)); }
-}
-
-@@keyframes iconShadow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(1.1); }
+  font-size: 2rem;
+  color: white;
 }
 
 .project-name {
-  font-size: 2.2rem;
-  font-weight: 800;
+  font-size: 1.8rem;
+  font-weight: 700;
   color: white;
-  text-shadow: 
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 4px 8px rgba(0, 0, 0, 0.3),
-    0 0 20px rgba(255, 255, 255, 0.2);
-  letter-spacing: 2px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  position: relative;
-  z-index: 1;
-  animation: textGlow 3s ease-in-out infinite alternate;
-}
-
-@@keyframes textGlow {
-  0% { text-shadow: 
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 4px 8px rgba(0, 0, 0, 0.3),
-    0 0 20px rgba(255, 255, 255, 0.2); }
-  100% { text-shadow: 
-    0 2px 4px rgba(0, 0, 0, 0.4),
-    0 4px 8px rgba(0, 0, 0, 0.3),
-    0 0 30px rgba(255, 255, 255, 0.4); }
+  letter-spacing: 1px;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 1rem;
 }
 
 .settings-btn {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  width: 55px;
-  height: 55px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  width: 50px;
+  height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  backdrop-filter: blur(15px);
-  position: relative;
-  overflow: hidden;
-  box-shadow: 
-    0 8px 25px rgba(0, 0, 0, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
-}
-
-.settings-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s ease;
-}
-
-.settings-btn:hover::before {
-  left: 100%;
+  transition: all 0.3s ease;
+  color: white;
 }
 
 .settings-btn:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.2));
-  transform: scale(1.15) translateY(-3px) rotate(8deg);
-  box-shadow: 
-    0 15px 35px rgba(0, 0, 0, 0.25),
-    0 8px 20px rgba(0, 0, 0, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.1),
-    0 0 30px rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.6);
-}
-
-.settings-btn:active {
-  transform: scale(0.95);
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-2px);
 }
 
 .settings-icon {
-  font-size: 1.5rem;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
-  transition: all 0.3s ease;
+  font-size: 1.3rem;
+  transition: transform 0.3s ease;
 }
 
 .settings-btn:hover .settings-icon {
   transform: rotate(90deg);
 }
 
-
 /* Responsive Design */
 @@media (max-width: 768px) {
   .header-container {
-    padding: 0 20px;
+    padding: 0 1rem;
   }
   
   .project-name {
@@ -257,7 +103,7 @@
   }
   
   .project-icon {
-    font-size: 2rem;
+    font-size: 1.8rem;
   }
   
   .settings-btn {
@@ -266,7 +112,7 @@
   }
   
   .settings-icon {
-    font-size: 1.3rem;
+    font-size: 1.2rem;
   }
 }
 
@@ -276,7 +122,7 @@
   }
   
   .header-controls {
-    gap: 15px;
+    gap: 0.5rem;
   }
   
   .settings-btn {
@@ -289,7 +135,7 @@
 <header class="app-header">
     <div class="header-container">
         <!-- Left Side - Project Brand -->
-        <div class="project-brand">
+        <div class="project-brand" @onclick="@(() => Navigation.NavigateTo("/"))">
             <span class="project-icon">☕</span>
             <span class="project-name">FocusNest</span>
         </div>

@@ -1,23 +1,19 @@
-.gradient-box {
+.quickadd-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
   min-height: 100vh;
-  padding: 2rem 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f8fafc;
 }
 
 /* Task Card Styles */
 .task-card {
-  transition: all 0.3s ease;
   border-radius: 12px;
   overflow: hidden;
 }
 
-.task-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
-}
-
 .task-card-editing {
-  border: 2px solid #667eea;
+  border: 2px solid #2563eb;
 }
 
 .task-completed .card-body {
@@ -35,52 +31,47 @@
 
 /* Action Button Styles */
 .btn-outline-primary {
-  border-color: #667eea;
-  color: #667eea;
-  transition: all 0.2s ease;
+  border-color: #2563eb;
+  color: #2563eb;
 }
 
 .btn-outline-primary:hover {
-  background-color: #667eea;
-  border-color: #667eea;
+  background-color: #2563eb;
+  border-color: #2563eb;
   color: white;
-  transform: translateY(-1px);
 }
 
 .btn-outline-danger {
   border-color: #dc3545;
   color: #dc3545;
-  transition: all 0.2s ease;
 }
 
 .btn-outline-danger:hover {
   background-color: #dc3545;
   border-color: #dc3545;
   color: white;
-  transform: translateY(-1px);
 }
 
 /* Edit Form Styles */
 .task-card-editing .card {
-  border: 2px solid #667eea;
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+  border: 2px solid #2563eb;
+  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.2);
 }
 
 .bg-gradient-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2563eb;
 }
 
 /* Form Control Enhancements */
 .form-control-lg {
   border-radius: 8px;
   border: 2px solid #e9ecef;
-  transition: all 0.3s ease;
   font-size: 1rem;
 }
 
 .form-control-lg:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
 }
 
 .form-label {
@@ -146,8 +137,8 @@ i[class*="bi"] {
   height: 80px;
   border-radius: 50%;
   background: conic-gradient(
-    #667eea 0deg,
-    #667eea calc(var(--progress) * 360deg),
+    #2563eb 0deg,
+    #2563eb calc(var(--progress) * 360deg),
     #e9ecef calc(var(--progress) * 360deg),
     #e9ecef 360deg
   );
@@ -178,28 +169,43 @@ i[class*="bi"] {
 .form-control-lg {
   border-radius: 8px;
   border: 2px solid #e9ecef;
-  transition: all 0.3s ease;
 }
 
 .form-control-lg:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.25);
 }
 
 .btn-lg {
   border-radius: 8px;
   font-weight: 600;
-  transition: all 0.3s ease;
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #2563eb;
+  color: white;
   border: none;
+  padding: 1rem 2rem;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  background: #e2e8f0;
+  color: #4a5568;
+}
+
+.btn-secondary:hover {
+  background: #cbd5e0;
 }
 
 /* Alert Styles */

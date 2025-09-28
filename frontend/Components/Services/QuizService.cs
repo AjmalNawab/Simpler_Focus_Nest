@@ -16,10 +16,10 @@ namespace FocusNest.Components.Services
 
     public class QuizService : IQuizService
     {
-        private readonly HttpClient _httpClient;
+        private readonly AuthenticatedHttpClient _httpClient;
         private readonly JsonSerializerOptions _jsonOptions;
 
-        public QuizService(HttpClient httpClient)
+        public QuizService(AuthenticatedHttpClient httpClient)
         {
             _httpClient = httpClient;
             _jsonOptions = new JsonSerializerOptions

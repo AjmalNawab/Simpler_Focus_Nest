@@ -14,6 +14,8 @@ namespace FocusNest.Components.Models
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
         public string FileUrl { get; set; } = string.Empty;
+        public string FilePath { get; set; } = string.Empty;
+        public string YouTubeId { get; set; } = string.Empty;
     }
 
     public class CreateSongRequest
@@ -72,5 +74,16 @@ namespace FocusNest.Components.Models
         public bool IsRepeating { get; set; }
         public List<Song> Playlist { get; set; } = new();
         public int CurrentIndex { get; set; } = -1;
+    }
+
+    public class ExternalSong
+    {
+        public string VideoId { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string ChannelTitle { get; set; } = string.Empty;
+        public string ThumbnailUrl { get; set; } = string.Empty;
+        public string Duration { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime PublishedAt { get; set; }
     }
 }

@@ -185,5 +185,50 @@ namespace FocusNest.Components.Services
         {
             PlayStateChanged?.Invoke(isPlaying);
         }
+
+        public async Task<List<ExternalSong>> SearchExternalMusicAsync(string query, int maxResults = 10)
+        {
+            try
+            {
+                var response = await _httpClient.GetFromJsonAsync<YouTubeSearchResponse>($"api/music/youtube/search?query={Uri.EscapeDataString(query)}&maxResults={maxResults}");
+                if (response?.Videos != null)
+                {
+                    return response.Videos.Select(video => new ExternalSong
+                    {
+                        VideoId = video.VideoId,
+                        Title = video.Title,
+                        ChannelTitle = video.ChannelTitle,
+                        ThumbnailUrl = video.ThumbnailUrl,
+                        Duration = video.Duration,
+                        Description = video.Description,
+                        PublishedAt = video.PublishedAt
+                    }).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error searching external music: {ex.Message}");
+            }
+
+            return new List<ExternalSong>();
+        }
+    }
+
+    // YouTube API Response Models
+    public class YouTubeSearchResponse
+    {
+        public List<YouTubeVideo> Videos { get; set; } = new();
+        public int TotalResults { get; set; }
+    }
+
+    public class YouTubeVideo
+    {
+        public string VideoId { get; set; } = string.Empty;
+        public string Title { get; set; } = string.Empty;
+        public string ChannelTitle { get; set; } = string.Empty;
+        public string ThumbnailUrl { get; set; } = string.Empty;
+        public string Duration { get; set; } = string.Empty;
+        public string Description { get; set; } = string.Empty;
+        public DateTime PublishedAt { get; set; }
     }
 }

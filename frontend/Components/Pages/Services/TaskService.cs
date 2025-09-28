@@ -1,7 +1,6 @@
 using System.Net.Http.Json;
 using FocusNest.Components.Pages.Models;
-using Blazored.LocalStorage;
-using Microsoft.AspNetCore.Components;
+using FocusNest.Components.Services;
 
 namespace FocusNest.Components.Pages.Services
 {
@@ -17,30 +16,18 @@ namespace FocusNest.Components.Pages.Services
 
     public class TaskService : ITaskService
     {
-        private readonly HttpClient _httpClient;
-        private readonly ILocalStorageService _localStorage;
+        private readonly AuthenticatedHttpClient _httpClient;
         private readonly string _baseUrl = "api/Task";
 
-        public TaskService(HttpClient httpClient, ILocalStorageService localStorage)
+        public TaskService(AuthenticatedHttpClient httpClient)
         {
             _httpClient = httpClient;
-            _localStorage = localStorage;
-        }
-
-        private async Task SetAuthorizationHeader()
-        {
-            var token = await _localStorage.GetItemAsync<string>("authToken");
-            if (!string.IsNullOrEmpty(token))
-            {
-                _httpClient.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
-            }
         }
 
         public async Task<List<TaskItem>> GetTasksAsync()
         {
             try
             {
-                await SetAuthorizationHeader();
                 var response = await _httpClient.GetAsync(_baseUrl);
                 if (response.IsSuccessStatusCode)
                 {
@@ -59,7 +46,6 @@ namespace FocusNest.Components.Pages.Services
         {
             try
             {
-                await SetAuthorizationHeader();
                 var response = await _httpClient.PostAsJsonAsync(_baseUrl, task);
                 if (response.IsSuccessStatusCode)
                 {
@@ -78,7 +64,6 @@ namespace FocusNest.Components.Pages.Services
         {
             try
             {
-                await SetAuthorizationHeader();
                 var response = await _httpClient.PutAsJsonAsync($"{_baseUrl}/{task.Id}", task);
                 return response.IsSuccessStatusCode;
             }
@@ -92,7 +77,6 @@ namespace FocusNest.Components.Pages.Services
         {
             try
             {
-                await SetAuthorizationHeader();
                 var response = await _httpClient.DeleteAsync($"{_baseUrl}/{taskId}");
                 return response.IsSuccessStatusCode;
             }
@@ -106,7 +90,6 @@ namespace FocusNest.Components.Pages.Services
         {
             try
             {
-                await SetAuthorizationHeader();
                 var response = await _httpClient.PatchAsync($"{_baseUrl}/{taskId}/complete", null);
                 return response.IsSuccessStatusCode;
             }
@@ -120,7 +103,6 @@ namespace FocusNest.Components.Pages.Services
         {
             try
             {
-                await SetAuthorizationHeader();
                 var response = await _httpClient.GetAsync($"{_baseUrl}/daily-count");
                 if (response.IsSuccessStatusCode)
                 {

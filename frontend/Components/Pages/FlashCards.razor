@@ -3,6 +3,7 @@
 @using FocusNest.Components.Services
 @inject IFlashCardService FlashCardService
 @inject AuthService AuthService
+@inject NavigationManager Navigation
 
 <PageTitle>FlashCards - FocusNest</PageTitle>
 
@@ -152,6 +153,13 @@
 
     protected override async Task OnInitializedAsync()
     {
+        var isValidSession = await AuthService.ValidateCurrentSessionAsync();
+        if (!isValidSession)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
         await LoadFlashCards();
     }
 
@@ -247,8 +255,8 @@
                 var newCard = new FlashCard
                 {
                     Question = currentQuestion,
-                    Answer = currentAnswer,
-                    UserId = 1 // TODO: Get actual user ID from AuthService
+                    Answer = currentAnswer
+                    // UserId will be set automatically by the backend
                 };
                 
                 var createdCard = await FlashCardService.CreateFlashCardAsync(newCard);

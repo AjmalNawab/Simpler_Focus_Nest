@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using backend.Models;
 using System.Text.RegularExpressions;
+using System.Security.Claims;
 
 namespace backend.Controllers
 {
@@ -24,8 +25,12 @@ namespace backend.Controllers
         {
             try
             {
+                var userId = GetCurrentUserId();
+                if (userId == null)
+                    return Unauthorized();
+
                 var quizzes = await _context.Quizzes
-                    .Where(q => q.IsActive)
+                    .Where(q => q.IsActive && q.UserId == userId)
                     .Include(q => q.Questions)
                         .ThenInclude(question => question.Options)
                     .Include(q => q.Questions)
@@ -146,13 +151,14 @@ namespace backend.Controllers
         {
             try
             {
+                var userId = GetCurrentUserId();
+                if (userId == null)
+                    return Unauthorized();
+
                 if (!ModelState.IsValid)
                 {
                     return BadRequest(ModelState);
                 }
-
-                // TODO: Get actual user ID from authentication
-                var userId = 1; // Placeholder
 
                 var quiz = new Quiz
                 {
@@ -160,7 +166,7 @@ namespace backend.Controllers
                     Description = request.Description,
                     Subject = request.Subject,
                     TimeLimit = request.TimeLimit,
-                    UserId = userId,
+                    UserId = userId.Value, // Use the authenticated user's ID
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
@@ -468,6 +474,10 @@ namespace backend.Controllers
         {
             try
             {
+                var userId = GetCurrentUserId();
+                if (userId == null)
+                    return Unauthorized();
+
                 if (!ModelState.IsValid)
                 {
                     return BadRequest(ModelState);
@@ -483,6 +493,12 @@ namespace backend.Controllers
                 if (existingQuiz == null)
                 {
                     return NotFound("Quiz not found");
+                }
+
+                // Check if the quiz belongs to the current user
+                if (existingQuiz.UserId != userId)
+                {
+                    return Forbid("You can only update your own quizzes.");
                 }
 
                 // Update quiz properties
@@ -565,6 +581,10 @@ namespace backend.Controllers
         {
             try
             {
+                var userId = GetCurrentUserId();
+                if (userId == null)
+                    return Unauthorized();
+
                 var quiz = await _context.Quizzes
                     .Include(q => q.Questions)
                         .ThenInclude(question => question.Options)
@@ -575,6 +595,12 @@ namespace backend.Controllers
                 if (quiz == null)
                 {
                     return NotFound("Quiz not found");
+                }
+
+                // Check if the quiz belongs to the current user
+                if (quiz.UserId != userId)
+                {
+                    return Forbid("You can only delete your own quizzes.");
                 }
 
                 // Soft delete - mark as inactive instead of removing
@@ -598,8 +624,9 @@ namespace backend.Controllers
         {
             try
             {
-                // TODO: Get actual user ID from authentication
-                var userId = 1; // Placeholder
+                var userId = GetCurrentUserId();
+                if (userId == null)
+                    return Unauthorized();
 
                 var attempt = await _context.QuizAttempts
                     .Where(a => a.QuizId == id && a.UserId == userId)
@@ -622,6 +649,12 @@ namespace backend.Controllers
                 _logger.LogError(ex, "Error getting completion status for quiz {QuizId}", id);
                 return StatusCode(500, "Internal server error");
             }
+        }
+
+        private int? GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(userIdClaim, out var userId) ? userId : null;
         }
     }
 

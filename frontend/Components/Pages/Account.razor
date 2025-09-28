@@ -28,43 +28,15 @@
                     <div class="profile-details">
                         <div class="detail-item">
                             <label class="detail-label">Username:</label>
-                            @if (isEditingUsername)
-                            {
-                                <div class="edit-field">
-                                    <input type="text" @bind="editingUsername" class="edit-input" />
-                                    <div class="edit-actions">
-                                        <button class="edit-btn save" @onclick="SaveUsername">✓</button>
-                                        <button class="edit-btn cancel" @onclick="CancelEditUsername">✗</button>
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="detail-value-container">
-                            <span class="detail-value">@currentUser.Username</span>
-                                    <button class="edit-icon" @onclick="StartEditUsername">✏️</button>
-                                </div>
-                            }
+                            <div class="detail-value-container">
+                                <span class="detail-value">@currentUser.Username</span>
+                            </div>
                         </div>
                         <div class="detail-item">
                             <label class="detail-label">Email:</label>
-                            @if (isEditingEmail)
-                            {
-                                <div class="edit-field">
-                                    <input type="email" @bind="editingEmail" class="edit-input" />
-                                    <div class="edit-actions">
-                                        <button class="edit-btn save" @onclick="SaveEmail">✓</button>
-                                        <button class="edit-btn cancel" @onclick="CancelEditEmail">✗</button>
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="detail-value-container">
-                            <span class="detail-value">@currentUser.Email</span>
-                                    <button class="edit-icon" @onclick="StartEditEmail">✏️</button>
-                        </div>
-                            }
+                            <div class="detail-value-container">
+                                <span class="detail-value">@currentUser.Email</span>
+                            </div>
                         </div>
                         <div class="detail-item">
                             <label class="detail-label">Member Since:</label>
@@ -74,26 +46,6 @@
                 </div>
             </div>
 
-            <!-- Settings Section -->
-            <div class="settings-section">
-                <h2 class="section-title">🔧 Preferences</h2>
-                <div class="settings-card">
-
-
-                    <div class="setting-item">
-                        <div class="setting-info">
-                            <h3 class="setting-title">Auto-save</h3>
-                            <p class="setting-description">Automatically save your progress</p>
-                        </div>
-                        <div class="setting-control">
-                            <label class="switch">
-                                <input type="checkbox" checked="@autoSaveEnabled" @onchange="ToggleAutoSave">
-                                <span class="slider"></span>
-                            </label>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
             <!-- Statistics Section -->
             <div class="stats-section">
@@ -205,11 +157,6 @@
 @code {
     private UserInfo? currentUser;
     private UserProfile? userProfile;
-    private bool autoSaveEnabled = true;
-    private bool isEditingUsername = false;
-    private bool isEditingEmail = false;
-    private string editingUsername = string.Empty;
-    private string editingEmail = string.Empty;
     private bool isLoading = false;
     private bool showDeleteModal = false;
     
@@ -221,6 +168,14 @@
 
     protected override async Task OnInitializedAsync()
     {
+        // First validate the current session to ensure data integrity
+        var isValidSession = await AuthService.ValidateCurrentSessionAsync();
+        if (!isValidSession)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+
         currentUser = await AuthService.GetCurrentUserAsync();
         if (currentUser == null)
         {
@@ -290,104 +245,6 @@
 
 
 
-    private async Task ToggleAutoSave(ChangeEventArgs e)
-    {
-        autoSaveEnabled = e.Value?.ToString() == "True";
-        // Implement auto-save toggle logic
-        await JSRuntime.InvokeVoidAsync("console.log", $"Auto-save: {autoSaveEnabled}");
-        StateHasChanged();
-    }
-
-
-
-    // Profile editing methods
-    private void StartEditUsername()
-    {
-        isEditingUsername = true;
-        editingUsername = currentUser?.Username ?? string.Empty;
-    }
-
-    private void StartEditEmail()
-    {
-        isEditingEmail = true;
-        editingEmail = currentUser?.Email ?? string.Empty;
-    }
-
-    private void CancelEditUsername()
-    {
-        isEditingUsername = false;
-        editingUsername = string.Empty;
-    }
-
-    private void CancelEditEmail()
-    {
-        isEditingEmail = false;
-        editingEmail = string.Empty;
-    }
-
-    private async Task SaveUsername()
-    {
-        if (string.IsNullOrWhiteSpace(editingUsername))
-        {
-            ShowToast("Username cannot be empty", true);
-            return;
-        }
-
-        try
-        {
-            var updateData = new { Username = editingUsername };
-            var response = await Http.PutAsJsonAsync("/api/auth/profile", updateData);
-            
-            if (response.IsSuccessStatusCode)
-            {
-                currentUser!.Username = editingUsername;
-                isEditingUsername = false;
-                ShowToast("Username updated successfully!");
-                StateHasChanged();
-            }
-            else
-            {
-                var error = await response.Content.ReadAsStringAsync();
-                ShowToast($"Error updating username: {error}", true);
-            }
-        }
-        catch (Exception ex)
-        {
-            ShowToast($"Error updating username: {ex.Message}", true);
-        }
-    }
-
-    private async Task SaveEmail()
-    {
-        if (string.IsNullOrWhiteSpace(editingEmail))
-        {
-            ShowToast("Email cannot be empty", true);
-            return;
-        }
-
-        try
-        {
-            var updateData = new { Email = editingEmail };
-            var response = await Http.PutAsJsonAsync("/api/auth/profile", updateData);
-            
-            if (response.IsSuccessStatusCode)
-            {
-                currentUser!.Email = editingEmail;
-                isEditingEmail = false;
-                ShowToast("Email updated successfully!");
-                StateHasChanged();
-            }
-            else
-            {
-                var error = await response.Content.ReadAsStringAsync();
-                ShowToast($"Error updating email: {error}", true);
-            }
-        }
-        catch (Exception ex)
-        {
-            ShowToast($"Error updating email: {ex.Message}", true);
-        }
-    }
 
     private void ConfirmDeleteAccount()
     {

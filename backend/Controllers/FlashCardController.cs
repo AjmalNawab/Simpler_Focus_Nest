@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using backend;
+using System.Security.Claims;
 
 namespace backend.Controllers
 {
@@ -19,8 +20,12 @@ namespace backend.Controllers
         [HttpGet]
         public async Task<ActionResult<IEnumerable<FlashCard>>> GetFlashCards()
         {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
             return await _context.FlashCards
-                .Include(f => f.User)
+                .Where(f => f.UserId == userId)
                 .OrderByDescending(f => f.CreatedAt)
                 .ToListAsync();
         }
@@ -64,13 +69,17 @@ namespace backend.Controllers
         {
             try
             {
+                var userId = GetCurrentUserId();
+                if (userId == null)
+                    return Unauthorized();
+
                 if (string.IsNullOrWhiteSpace(createDto.Question) || string.IsNullOrWhiteSpace(createDto.Answer))
                 {
                     return BadRequest("Question and Answer are required.");
                 }
 
                 // Verify user exists
-                var user = await _context.Users.FindAsync(createDto.UserId);
+                var user = await _context.Users.FindAsync(userId);
                 if (user == null)
                 {
                     return BadRequest("User not found.");
@@ -80,7 +89,7 @@ namespace backend.Controllers
                 {
                     Question = createDto.Question,
                     Answer = createDto.Answer,
-                    UserId = createDto.UserId,
+                    UserId = userId.Value, // Use the authenticated user's ID
                     CreatedAt = DateTime.UtcNow,
                     UpdatedAt = DateTime.UtcNow
                 };
@@ -177,6 +186,10 @@ namespace backend.Controllers
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateFlashCard(int id, FlashCard flashCard)
         {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
             if (id != flashCard.Id)
             {
                 return BadRequest("ID mismatch.");
@@ -191,6 +204,12 @@ namespace backend.Controllers
             if (existingCard == null)
             {
                 return NotFound("Flash card not found.");
+            }
+
+            // Check if the flash card belongs to the current user
+            if (existingCard.UserId != userId)
+            {
+                return Forbid("You can only update your own flash cards.");
             }
 
             existingCard.Question = flashCard.Question;
@@ -220,10 +239,20 @@ namespace backend.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteFlashCard(int id)
         {
+            var userId = GetCurrentUserId();
+            if (userId == null)
+                return Unauthorized();
+
             var flashCard = await _context.FlashCards.FindAsync(id);
             if (flashCard == null)
             {
                 return NotFound("Flash card not found.");
+            }
+
+            // Check if the flash card belongs to the current user
+            if (flashCard.UserId != userId)
+            {
+                return Forbid("You can only delete your own flash cards.");
             }
 
             _context.FlashCards.Remove(flashCard);
@@ -255,6 +284,12 @@ namespace backend.Controllers
         {
             return _context.FlashCards.Any(e => e.Id == id);
         }
+
+        private int? GetCurrentUserId()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            return int.TryParse(userIdClaim, out var userId) ? userId : null;
+        }
     }
 
     // DTO for creating FlashCards - completely separate from EF model
@@ -262,7 +297,6 @@ namespace backend.Controllers
     {
         public string Question { get; set; } = string.Empty;
         public string Answer { get; set; } = string.Empty;
-        public int UserId { get; set; }
     }
 
     // Response DTO to avoid circular references

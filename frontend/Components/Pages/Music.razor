@@ -1,4 +1,4 @@
-﻿@page "/music"
+@page "/music"
 @using FocusNest.Components.Models
 @using FocusNest.Components.Services
 @inject MusicService MusicService
@@ -7,880 +7,14 @@
 @inject AuthService AuthService
 
 <PageTitle>Focus Music Player - FocusNest</PageTitle>
-
-<style>
-    .music-player-container {
-        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-        border-radius: 15px;
-        padding: 20px;
-        margin: 10px;
-        color: white;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        max-width: 1200px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
-    .player-header {
-        text-align: center;
-        margin-bottom: 20px;
-    }
-
-    .player-title {
-        font-size: 1.5rem;
-        font-weight: bold;
-        margin-bottom: 5px;
-        background: linear-gradient(45deg, #3498db, #9b59b6);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .current-song {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        padding: 15px;
-        margin-bottom: 20px;
-        backdrop-filter: blur(10px);
-    }
-
-    .song-info h4 {
-        margin: 0 0 5px 0;
-        color: #ecf0f1;
-    }
-
-    .song-info p {
-        margin: 0;
-        color: #bdc3c7;
-        font-size: 0.9rem;
-    }
-
-    .player-controls {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        margin: 15px 0;
-    }
-
-    .control-btn {
-        background: linear-gradient(135deg, #3498db, #2980b9);
-        border: none;
-        border-radius: 50%;
-        width: 50px;
-        height: 50px;
-        color: white;
-        font-size: 1.2rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .control-btn:hover {
-        transform: scale(1.1);
-        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
-    }
-
-    .play-btn {
-        width: 80px;
-        height: 80px;
-        background: linear-gradient(135deg, #e74c3c, #c0392b);
-        font-size: 2rem;
-        position: relative;
-        overflow: hidden;
-        box-shadow: 
-            0 8px 25px rgba(231, 76, 60, 0.4),
-            0 0 0 0 rgba(231, 76, 60, 0.7);
-        border: 3px solid rgba(255, 255, 255, 0.2);
-        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        cursor: pointer;
-    }
-
-    .play-btn::before {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 0;
-        height: 0;
-        background: rgba(255, 255, 255, 0.3);
-        border-radius: 50%;
-        transform: translate(-50%, -50%);
-        transition: all 0.6s ease;
-    }
-
-    .play-btn:hover::before {
-        width: 100%;
-        height: 100%;
-    }
-
-    .play-btn:hover {
-        transform: scale(1.15) rotate(5deg);
-        background: linear-gradient(135deg, #c0392b, #e74c3c);
-    }
-
-    .play-btn:active {
-        transform: scale(1.05) rotate(2deg);
-        box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
-    }
-
-    .play-btn:disabled {
-        opacity: 0.6;
-        transform: none;
-        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
-        cursor: not-allowed;
-    }
-
-    .play-btn:disabled:hover {
-        transform: none;
-        box-shadow: 0 4px 15px rgba(231, 76, 60, 0.3);
-    }
-
-    /* Pulsing animation when playing */
-    .play-btn.playing {
-        animation: pulse 2s infinite;
-    }
-
-    @@keyframes pulse {
-        0% {
-            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
-        }
-        50% {
-            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4), 0 0 0 10px rgba(231, 76, 60, 0.1);
-        }
-        100% {
-            box-shadow: 0 8px 25px rgba(231, 76, 60, 0.4);
-        }
-    }
-
-    /* Icon animations */
-    .play-btn .play-icon {
-        transition: all 0.3s ease;
-        display: inline-block;
-    }
-
-    .play-btn:hover .play-icon {
-        transform: scale(1.1);
-    }
-
-    .play-btn .pause-icon {
-        transition: all 0.3s ease;
-        display: inline-block;
-    }
-
-    .play-btn:hover .pause-icon {
-        transform: scale(1.1);
-    }
-
-    /* Ripple effect */
-    .play-btn::after {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        width: 0;
-        height: 0;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.5);
-        transform: translate(-50%, -50%);
-        transition: width 0.6s, height 0.6s;
-    }
-
-    .play-btn:active::after {
-        width: 300px;
-        height: 300px;
-    }
-
-    /* Glow effect */
-    .play-btn:hover {
-        box-shadow: 
-            0 12px 35px rgba(231, 76, 60, 0.6),
-            0 0 20px rgba(231, 76, 60, 0.8),
-            0 0 40px rgba(231, 76, 60, 0.4);
-    }
-
-    /* Focus state for accessibility */
-    .play-btn:focus {
-        outline: none;
-        box-shadow: 
-            0 8px 25px rgba(231, 76, 60, 0.4),
-            0 0 0 4px rgba(231, 76, 60, 0.3);
-    }
-
-
-
-    .song-list {
-        max-height: 300px;
-        overflow-y: auto;
-        margin: 20px 0;
-        padding: 15px;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .song-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px;
-        margin: 3px 0;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .song-item:hover {
-        background: rgba(255, 255, 255, 0.1);
-        transform: translateX(5px);
-    }
-
-    .song-item.active {
-        background: linear-gradient(135deg, rgba(52, 152, 219, 0.3), rgba(155, 89, 182, 0.3));
-    }
-
-    .song-details h6 {
-        margin: 0;
-        color: #ecf0f1;
-        font-size: 0.9rem;
-    }
-
-    .song-details p {
-        margin: 0;
-        color: #bdc3c7;
-        font-size: 0.8rem;
-    }
-
-    .song-actions {
-        display: flex;
-        gap: 5px;
-    }
-
-    .action-btn {
-        background: none;
-        border: none;
-        color: #bdc3c7;
-        cursor: pointer;
-        padding: 5px;
-        border-radius: 3px;
-        transition: all 0.3s ease;
-    }
-
-    .action-btn:hover {
-        background: rgba(255, 255, 255, 0.1);
-        color: #e74c3c;
-    }
-
-    .upload-section {
-        margin: 15px 0;
-        padding: 18px;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
-        border-radius: 12px;
-        border: 2px dashed rgba(52, 152, 219, 0.3);
-        text-align: center;
-        transition: all 0.3s ease;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .upload-section::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
-        transition: left 0.6s ease;
-    }
-
-    .upload-section:hover::before {
-        left: 100%;
-    }
-
-    .upload-section:hover {
-        border-color: rgba(52, 152, 219, 0.5);
-        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.05));
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(52, 152, 219, 0.2);
-    }
-
-    .upload-title {
-        color: #ecf0f1;
-        font-size: 1.2rem;
-        font-weight: 600;
-        margin-bottom: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-    }
-
-    .upload-icon {
-        font-size: 1.5rem;
-        color: #3498db;
-    }
-
-    .file-input-wrapper {
-        position: relative;
-        display: inline-block;
-        margin: 15px 0;
-    }
-
-    .file-input {
-        position: absolute;
-        opacity: 0;
-        width: 100%;
-        height: 100%;
-        cursor: pointer;
-    }
-
-    .file-input-button {
-        background: linear-gradient(135deg, #3498db, #2980b9);
-        color: white;
-        padding: 12px 25px;
-        border: none;
-        border-radius: 25px;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
-    }
-
-    .file-input-button:hover {
-        background: linear-gradient(135deg, #2980b9, #1f4e79);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
-    }
-
-    .file-input-button:active {
-        transform: translateY(0);
-    }
-
-    .upload-form {
-        margin-top: 15px;
-        padding: 15px;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .form-row {
-        display: flex;
-        gap: 12px;
-        margin-bottom: 12px;
-        flex-wrap: wrap;
-    }
-
-    .form-input {
-        flex: 1;
-        min-width: 200px;
-        padding: 12px 15px;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.1);
-        color: white;
-        font-size: 0.9rem;
-        transition: all 0.3s ease;
-    }
-
-    .form-input:focus {
-        outline: none;
-        border-color: #3498db;
-        background: rgba(255, 255, 255, 0.15);
-        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
-    }
-
-    .form-input::placeholder {
-        color: #bdc3c7;
-    }
-
-    .upload-submit-btn {
-        background: linear-gradient(135deg, #27ae60, #2ecc71);
-        color: white;
-        border: none;
-        padding: 12px 25px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 1rem;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
-    }
-
-    .upload-submit-btn:hover:not(:disabled) {
-        background: linear-gradient(135deg, #2ecc71, #27ae60);
-        transform: translateY(-2px);
-        box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
-    }
-
-    .upload-submit-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        transform: none;
-    }
-
-    .search-section {
-        margin: 20px 0;
-        padding: 18px;
-        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .search-container {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 15px;
-    }
-
-    .search-input {
-        flex: 1;
-        padding: 10px;
-        border: none;
-        border-radius: 8px;
-        background: rgba(255, 255, 255, 0.1);
-        color: white;
-    }
-
-    .search-input::placeholder {
-        color: #bdc3c7;
-    }
-
-    .search-btn {
-        background: linear-gradient(135deg, #3498db, #2980b9);
-        border: none;
-        border-radius: 8px;
-        padding: 10px 15px;
-        color: white;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-size: 1rem;
-    }
-
-    .search-btn:hover {
-        background: linear-gradient(135deg, #2980b9, #1f4e79);
-        transform: translateY(-2px);
-    }
-
-    .search-btn:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-        transform: none;
-    }
-
-    .external-search-section {
-        background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.05));
-        border-radius: 12px;
-        padding: 15px;
-        margin: 15px 0;
-        border: 1px solid rgba(52, 152, 219, 0.2);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .external-search-section::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(52, 152, 219, 0.1), transparent);
-        transition: left 0.8s ease;
-    }
-
-    .external-search-section:hover::before {
-        left: 100%;
-    }
-
-    .external-search-section h6 {
-        color: #ecf0f1;
-        margin: 0 0 10px 0;
-        font-size: 0.9rem;
-        font-weight: 600;
-    }
-
-    .search-sources {
-        display: flex;
-        gap: 8px;
-        margin-top: 10px;
-        flex-wrap: wrap;
-    }
-
-    .source-btn {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: white;
-        padding: 6px 12px;
-        border-radius: 15px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-size: 0.8rem;
-        font-weight: 500;
-    }
-
-    .source-btn:hover {
-        background: rgba(255, 255, 255, 0.2);
-        transform: translateY(-1px);
-    }
-
-    .source-btn.active {
-        background: linear-gradient(135deg, #3498db, #9b59b6);
-        border-color: transparent;
-        box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
-    }
-
-    .filter-buttons {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        margin-bottom: 15px;
-    }
-
-    .filter-btn {
-        background: rgba(255, 255, 255, 0.1);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-        color: white;
-        padding: 5px 15px;
-        border-radius: 20px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-size: 0.8rem;
-    }
-
-    .filter-btn:hover,
-    .filter-btn.active {
-        background: linear-gradient(135deg, #3498db, #9b59b6);
-        border-color: transparent;
-    }
-
-    .hidden {
-        display: none;
-    }
-
-    .loading {
-        text-align: center;
-        color: #bdc3c7;
-        padding: 20px;
-    }
-
-    /* Sidebar Styles */
-    .music-player-sidebar {
-        background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-        border-radius: 10px;
-        padding: 15px;
-        color: white;
-        margin: 10px 0;
-    }
-
-    .sidebar-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-    }
-
-    .sidebar-title {
-        margin: 0;
-        font-size: 1.1rem;
-        font-weight: bold;
-    }
-
-    .sidebar-current-song {
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 8px;
-        padding: 10px;
-        margin-bottom: 15px;
-    }
-
-    .sidebar-current-song h6 {
-        margin: 0 0 5px 0;
-        color: #ecf0f1;
-        font-size: 0.9rem;
-    }
-
-    .sidebar-current-song p {
-        margin: 0;
-        color: #bdc3c7;
-        font-size: 0.8rem;
-    }
-
-    .sidebar-controls {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 15px;
-    }
-
-    .sidebar-song-list {
-        max-height: 200px;
-        overflow-y: auto;
-    }
-
-    .sidebar-song-item {
-        display: flex;
-        flex-direction: column;
-        padding: 8px;
-        margin: 5px 0;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .sidebar-song-item:hover {
-        background: rgba(255, 255, 255, 0.1);
-    }
-
-    .sidebar-song-item.active {
-        background: linear-gradient(135deg, rgba(52, 152, 219, 0.3), rgba(155, 89, 182, 0.3));
-    }
-
-    .song-title {
-        font-size: 0.8rem;
-        font-weight: bold;
-        color: #ecf0f1;
-        margin-bottom: 2px;
-    }
-
-    .song-artist {
-        font-size: 0.7rem;
-        color: #bdc3c7;
-    }
-
-    .external-results-section {
-        background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.05));
-        border-radius: 12px;
-        padding: 15px;
-        margin: 15px 0;
-        border: 1px solid rgba(39, 174, 96, 0.2);
-        position: relative;
-        overflow: hidden;
-    }
-
-    .external-results-section::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(39, 174, 96, 0.1), transparent);
-        transition: left 0.8s ease;
-    }
-
-    .external-results-section:hover::before {
-        left: 100%;
-    }
-
-    .external-results-section h6 {
-        color: #ecf0f1;
-        margin: 0 0 15px 0;
-        font-size: 1rem;
-        font-weight: 600;
-    }
-
-    .external-results-list {
-        max-height: 300px;
-        overflow-y: auto;
-    }
-
-    .external-song-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px;
-        margin: 5px 0;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 6px;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .external-song-item:hover {
-        background: rgba(255, 255, 255, 0.1);
-        transform: translateX(5px);
-        border-color: rgba(52, 152, 219, 0.3);
-    }
-
-    .source-info {
-        color: #95a5a6;
-        font-size: 0.7rem;
-        font-style: italic;
-    }
-
-    .toast-notification {
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        background: linear-gradient(135deg, #27ae60, #2ecc71);
-        color: white;
-        padding: 12px 20px;
-        border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-        z-index: 1000;
-        animation: slideIn 0.3s ease-out;
-        max-width: 300px;
-    }
-
-    @@keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
-        }
-        to {
-            transform: translateX(0);
-            opacity: 1;
-        }
-    }
-
-    .toast-notification.success {
-        background: linear-gradient(135deg, #27ae60, #2ecc71);
-    }
-
-    .toast-notification.info {
-        background: linear-gradient(135deg, #3498db, #2980b9);
-    }
-
-    .toast-notification.error {
-        background: linear-gradient(135deg, #e74c3c, #c0392b);
-    }
-
-    /* Responsive Design */
-    @@media (max-width: 768px) {
-        .music-player-container {
-            margin: 5px;
-            padding: 15px;
-        }
-
-        .form-row {
-            flex-direction: column;
-        }
-
-        .form-input {
-            min-width: 100%;
-        }
-
-        .search-container {
-            flex-direction: column;
-        }
-
-        .search-input {
-            margin-bottom: 10px;
-        }
-
-        .upload-section {
-            padding: 15px;
-        }
-
-        .search-section {
-            padding: 15px;
-        }
-    }
-
-    @@media (max-width: 480px) {
-        .music-player-container {
-            margin: 3px;
-            padding: 12px;
-        }
-
-        .player-controls {
-            gap: 8px;
-        }
-
-        .control-btn {
-            width: 40px;
-            height: 40px;
-            font-size: 0.9rem;
-        }
-
-        .play-btn {
-            width: 70px;
-            height: 70px;
-            font-size: 1.8rem;
-        }
-
-        .play-btn:hover {
-            transform: scale(1.1) rotate(3deg);
-        }
-    }
-</style>
-
-@if (IsSidebar)
-{
-    <!-- Simplified Sidebar Version -->
-    <div class="music-player-sidebar">
-        <div class="sidebar-header">
-            <h5 class="sidebar-title">Music Player</h5>
-            <button class="btn btn-sm btn-outline-light" @onclick='() => Navigation.NavigateTo("/music")'>
-                Full Player
-            </button>
-        </div>
-        
-        @if (currentSong != null)
-        {
-            <div class="sidebar-current-song">
-                <h6>@currentSong.Title</h6>
-                <p>by @currentSong.Artist</p>
-            </div>
-        }
-        
-        <div class="sidebar-controls">
-            <button class="btn btn-sm btn-primary" @onclick="TogglePlayPause" disabled="@(currentSong == null)">
-                @if (isPlaying)
-                {
-                    <span>⏸️</span>
-                }
-                else
-                {
-                    <span>▶️</span>
-                }
-            </button>
-        </div>
-        
-        @if (songs.Count > 0)
-        {
-            <div class="sidebar-song-list">
-                @foreach (var song in songs.Take(3))
-                {
-                    <div class="sidebar-song-item @(song.Id == currentSong?.Id ? "active" : "")" @onclick="() => PlaySong(song)">
-                        <span class="song-title">@song.Title</span>
-                        <span class="song-artist">@song.Artist</span>
-                    </div>
-                }
-                @if (songs.Count > 3)
-                {
-                    <div class="text-center">
-                        <small>+@(songs.Count - 3) more songs</small>
-                    </div>
-                }
-            </div>
-        }
-        else
-        {
-            <div class="text-center text-muted">
-                <small>No songs uploaded yet</small>
-            </div>
-        }
-    </div>
-}
-else
-{
-    <!-- Full Page Version -->
-    <div class="music-player-container">
-        <div class="player-header">
-            <h3 class="player-title">FocusNest Music Player</h3>
+<link href="css/Music.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+<script src="js/youtube-player.js"></script>
+
+<div class="music-container">
+    <!-- Header -->
+    <div class="music-header">
+        <h1 class="music-title">Focus Music Player</h1>
+        <p class="music-subtitle">Discover and play focus music from YouTube</p>
         </div>
 
     <!-- Current Song Display -->
@@ -888,11 +22,11 @@ else
     {
         <div class="current-song">
             <div class="song-info">
-                <h4>@currentSong.Title</h4>
+                <h3>@currentSong.Title</h3>
                 <p>by @currentSong.Artist</p>
                 @if (!string.IsNullOrEmpty(currentSong.Genre))
                 {
-                    <p>Genre: @currentSong.Genre</p>
+                    <p class="song-genre">@currentSong.Genre</p>
                 }
             </div>
         </div>
@@ -922,123 +56,69 @@ else
         </button>
     </div>
 
-
-
-    <!-- Upload Section -->
-    <div class="upload-section">
-        <div class="upload-title">
-            <span class="upload-icon">🎵</span>
-            Upload New Song
+    <!-- YouTube Search Section -->
+    <div class="search-section">
+        <div class="search-header">
+            <h3>🔍 Search YouTube Music</h3>
+            <p>Find focus music, study beats, and ambient sounds</p>
         </div>
         
-        <div class="file-input-wrapper">
-            <InputFile class="file-input" OnChange="OnFileSelected" accept=".mp3,.wav,.m4a,.aac" />
-            <button class="file-input-button">
-                <span>📁</span>
-                Choose Music File
-            </button>
-        </div>
-        
-        @if (selectedFile != null)
-        {
-            <div class="upload-form">
-                <div class="form-row">
-                    <input type="text" @bind="newSongTitle" placeholder="Song Title" class="form-input" />
-                    <input type="text" @bind="newSongArtist" placeholder="Artist Name" class="form-input" />
-                </div>
-                <div class="form-row">
-                    <input type="text" @bind="newSongGenre" placeholder="Genre (optional)" class="form-input" />
-                    <button class="upload-submit-btn" @onclick="UploadSong" disabled="@isUploading">
-                        @if (isUploading)
-                        {
-                            <span>⏳</span>
-                            <span>Uploading...</span>
+        <div class="search-container">
+            <input type="text" @bind="externalSearchQuery" placeholder="Search for focus music, study beats, ambient sounds" class="search-input" />
+            <button class="search-btn" @onclick="SearchExternalMusic" disabled="@isSearchingExternal">
+                @if (isSearchingExternal)
+                {
+                    <span>⏳</span> @("Searching")
                         }
                         else
                         {
-                            <span>⬆️</span>
-                            <span>Upload Song</span>
+                    <span>🔍</span> @("Search")
                         }
                     </button>
-                </div>
-                <div style="margin-top: 10px; color: #95a5a6; font-size: 0.8rem;">
-                    Selected: @selectedFile.Name (@(selectedFile.Size / 1024 / 1024):F1 MB)
-                </div>
-            </div>
-        }
     </div>
 
-    <!-- Search Section -->
-    <div class="search-section">
-        <h5 style="color: #ecf0f1; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <span>🔍</span>
-            Search Your Music Library
-        </h5>
-        <div class="search-container">
-            <input type="text" @bind="searchQuery" @onkeyup="OnSearch" placeholder="Search songs from your library..." class="search-input" />
-            <button class="search-btn" @onclick="OnSearch" title="Search">
-                Search
-            </button>
+        <div class="search-info">
+            <div class="info-card">
+                <span class="info-icon">🎵</span>
+                <div class="info-content">
+                    <strong>Real Time Music</strong>
+                    <small>Powered by YouTube - Completely free with up to 1,000 searches per day</small>
         </div>
-        
-        <!-- External Music Search -->
-        <div class="external-search-section">
-            <h6>Search External Music</h6>
-            <div class="search-container">
-                <input type="text" @bind="externalSearchQuery" placeholder="Search for focus music, study beats, ambient sounds..." class="search-input" />
-                <button class="search-btn external-search-btn" @onclick="SearchExternalMusic" disabled="@isSearchingExternal">
-                    @(isSearchingExternal ? "Searching..." : "Search")
-                </button>
             </div>
-            <div class="search-sources">
-                <button class="source-btn active" disabled>
-                    YouTube Music
-                </button>
-            </div>
-            <div style="background: rgba(46, 204, 113, 0.1); border: 1px solid rgba(46, 204, 113, 0.3); border-radius: 8px; padding: 10px; margin-top: 10px;">
-                <small style="color: #2ecc71; font-size: 0.75rem; display: block; margin-bottom: 5px;">
-                    <strong>Real Time Music:</strong> Powered by YouTube
-                </small>
-                <small style="color: #95a5a6; font-size: 0.7rem; display: block;">
-                    Search and play real music from YouTube. Completely free with up to 1,000 searches per day.
-                </small>
             </div>
         </div>
         
-        <div class="filter-buttons">
-            <button class="filter-btn @(selectedGenre == null ? "active" : "")" @onclick="() => FilterByGenre(null)">
-                All
-            </button>
-            @foreach (var genre in genres)
-            {
-                <button class="filter-btn @(selectedGenre == genre ? "active" : "")" @onclick="() => FilterByGenre(genre)">
-                    @genre
-                </button>
-            }
-        </div>
-    </div>
-
-    <!-- External Search Results -->
+    <!-- Search Results -->
     @if (externalSearchResults.Count > 0)
     {
-        <div class="external-results-section">
-            <h6>Search Results from YouTube</h6>
-            <div class="external-results-list">
+        <div class="results-section">
+            <div class="results-header">
+                <h3>Search Results</h3>
+                <span class="results-count">@externalSearchResults.Count results found</span>
+    </div>
+
+            <div class="results-grid">
                 @foreach (var result in externalSearchResults)
                 {
-                    <div class="external-song-item" @onclick="() => PlayExternalSong(result)">
-                        <div class="song-details">
-                            <h6>@result.Title</h6>
-                            <p>@result.Artist</p>
-                            <small class="source-info">Source: @result.Source</small>
+                    <div class="result-card @(currentSong?.YouTubeId == result.VideoId ? "active" : "") @(loadingSongId == result.VideoId ? "loading" : "")" @onclick="() => PlayExternalSong(result)">
+                        <div class="result-info">
+                            <h4 class="result-title">@result.Title</h4>
+                            <p class="result-channel">@result.ChannelTitle</p>
+                            <p class="result-duration">@result.Duration</p>
                         </div>
-                        <div class="song-actions">
-                            <button class="action-btn" @onclick="() => PlayExternalSong(result)" title="Play">
-                                ▶
-                            </button>
-                            <button class="action-btn" @onclick="() => AddToLibrary(result)" title="Add to Library">
-                                +
-                            </button>
+                        <div class="play-button">
+                            @if (loadingSongId == result.VideoId)
+                            {
+                                <div class="loading-spinner"></div>
+                            }
+                            else if (currentSong?.YouTubeId == result.VideoId && isPlaying)
+                            {
+                                <span class="pause-icon">⏸️</span>
+                            }
+                            else
+                            {
+                                <span class="play-icon">▶️</span>
+                            }
                         </div>
                     </div>
                 }
@@ -1046,340 +126,168 @@ else
         </div>
     }
 
-    <!-- Song List -->
-    <div class="song-list">
-        <h5 style="color: #ecf0f1; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
-            <span>🎵</span>
-            Your Music Library (@songs.Count songs)
-        </h5>
-        @if (isLoading)
-        {
-            <div class="loading">Loading songs...</div>
-        }
-        else if (songs.Count == 0)
-        {
-            <div class="loading">No songs found. Upload some music to get started!</div>
-        }
-        else
-        {
-            @foreach (var song in songs)
-            {
-                <div class="song-item @(song.Id == currentSong?.Id ? "active" : "")" @onclick="() => PlaySong(song)">
-                    <div class="song-details">
-                        <h6>@song.Title</h6>
-                        <p>@song.Artist</p>
                     </div>
-                    <div class="song-actions">
-                        <button class="action-btn" @onclick="() => EditSong(song)" title="Edit">
-                            ✏️
-                        </button>
-                        <button class="action-btn" @onclick="() => DeleteSong(song)" title="Delete">
-                            🗑️
-                        </button>
-                    </div>
-                </div>
-            }
-        }
-    </div>
-    </div>
-}
-
-<!-- Toast Notifications -->
-@if (showToast)
-{
-    <div class="toast-notification @toastType">
-        @toastMessage
-    </div>
-}
 
 @code {
-    [Parameter] public bool IsSidebar { get; set; } = false;
-    
-    // Services
+    // Audio element reference
     private ElementReference audioElement;
     
-    // State
-    private List<Song> songs = new();
+    // Current song and playback state
     private Song? currentSong;
     private bool isPlaying = false;
-    private bool isLoading = false;
-    private bool isUploading = false;
     
-    // Search and Filter
-    private string searchQuery = "";
-    private string? selectedGenre = null;
-    private List<string> genres = new();
-    
-    // External Search
+    // Search functionality
     private string externalSearchQuery = "";
     private bool isSearchingExternal = false;
-    private List<ExternalSongResult> externalSearchResults = new();
+    private List<ExternalSong> externalSearchResults = new();
     
-    // Upload
-    private IBrowserFile? selectedFile;
-    private string newSongTitle = "";
-    private string newSongArtist = "";
-    private string newSongGenre = "";
-    
-    // Toast notifications
-    private bool showToast = false;
-    private string toastMessage = "";
-    private string toastType = "success";
+    // Loading state for playing songs
+    private bool isLoadingSong = false;
+    private string? loadingSongId = null;
 
     protected override async Task OnInitializedAsync()
     {
-        // Check if user is authenticated before trying to load from backend
-        var isAuthenticated = await AuthService.IsAuthenticatedAsync();
-        
-        if (isAuthenticated)
+        var isValidSession = await AuthService.ValidateCurrentSessionAsync();
+        if (!isValidSession)
         {
-            // User is authenticated, try to load from backend
-            try
-            {
-                await LoadSongs();
-                await LoadGenres();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Could not load music data from backend: {ex.Message}");
-                // Continue with empty lists if backend fails
-            }
+            Navigation.NavigateTo("/login");
+            return;
         }
-        else
-        {
-            // User not authenticated, initialize with empty lists
-            Console.WriteLine("User not authenticated, initializing with empty music lists");
-            songs = new List<Song>();
-            genres = new List<string>();
-        }
-        
-        // Subscribe to service events
-        MusicService.SongsChanged += OnSongsChanged;
-        MusicService.CurrentSongChanged += OnCurrentSongChanged;
-        MusicService.PlayStateChanged += OnPlayStateChanged;
+
+        // Initialize any required services
     }
 
-
-    public void Dispose()
+    private async Task SearchExternalMusic()
     {
-        MusicService.SongsChanged -= OnSongsChanged;
-        MusicService.CurrentSongChanged -= OnCurrentSongChanged;
-        MusicService.PlayStateChanged -= OnPlayStateChanged;
-    }
+        if (string.IsNullOrWhiteSpace(externalSearchQuery))
+            return;
 
-    private async Task LoadSongs()
-    {
-        isLoading = true;
+        isSearchingExternal = true;
         StateHasChanged();
         
-        songs = await MusicService.GetSongsAsync();
-        isLoading = false;
-        StateHasChanged();
-    }
-
-    private async Task LoadGenres()
-    {
-        genres = await MusicService.GetGenresAsync();
-        StateHasChanged();
-    }
-
-    private async Task OnSearch()
-    {
-        if (string.IsNullOrWhiteSpace(searchQuery))
+        try
         {
-            await LoadSongs();
+            // Call the real YouTube API through the backend
+            externalSearchResults = await MusicService.SearchExternalMusicAsync(externalSearchQuery, 10);
         }
-        else
+        catch (Exception ex)
         {
-            var result = await MusicService.SearchSongsAsync(query: searchQuery);
-            songs = result.Songs;
+            Console.WriteLine($"Error searching external music: {ex.Message}");
+            externalSearchResults = new();
+        }
+        finally
+        {
+            isSearchingExternal = false;
             StateHasChanged();
         }
     }
 
-    private async Task FilterByGenre(string? genre)
+    private async Task PlayExternalSong(ExternalSong externalSong)
     {
-        selectedGenre = genre;
-        var result = await MusicService.SearchSongsAsync(genre: genre);
-        songs = result.Songs;
-        StateHasChanged();
-    }
-
-    private void OnFileSelected(InputFileChangeEventArgs e)
-    {
-        selectedFile = e.File;
-        StateHasChanged();
-    }
-
-    private async Task UploadSong()
-    {
-        if (selectedFile == null || string.IsNullOrWhiteSpace(newSongTitle) || string.IsNullOrWhiteSpace(newSongArtist))
-            return;
-
-        isUploading = true;
-        StateHasChanged();
-
-        var request = new CreateSongRequest
+        try
         {
-            Title = newSongTitle,
-            Artist = newSongArtist,
-            Genre = newSongGenre
-        };
+            // Set loading state
+            isLoadingSong = true;
+            loadingSongId = externalSong.VideoId;
+            StateHasChanged();
 
-        var uploadedSong = await MusicService.UploadSongAsync(request, selectedFile);
-        
-        if (uploadedSong != null)
-        {
-            // Reset form
-            selectedFile = null;
-            newSongTitle = "";
-            newSongArtist = "";
-            newSongGenre = "";
+            // Create a song object from external song
+            var song = new Song
+            {
+                Title = externalSong.Title,
+                Artist = externalSong.ChannelTitle,
+                Genre = "YouTube",
+                YouTubeId = externalSong.VideoId,
+                FilePath = externalSong.VideoId // Using VideoId as FilePath for YouTube
+            };
+
+            currentSong = song;
+            isPlaying = true;
+
+            // Load YouTube API and create player
+            await JSRuntime.InvokeVoidAsync("loadYouTubeAPI");
+            await JSRuntime.InvokeVoidAsync("createYouTubePlayer", externalSong.VideoId);
             
-            // Refresh songs list
-            await LoadSongs();
-            await ShowToast($"Successfully uploaded '{uploadedSong.Title}'!", "success");
+            // Clear loading state
+            isLoadingSong = false;
+            loadingSongId = null;
+            StateHasChanged();
         }
-        else
+        catch (Exception ex)
         {
-            await ShowToast("Failed to upload song. Please try again.", "error");
+            Console.WriteLine($"Error playing external song: {ex.Message}");
+            // Clear loading state on error
+            isLoadingSong = false;
+            loadingSongId = null;
+            StateHasChanged();
         }
-
-        isUploading = false;
-        StateHasChanged();
     }
 
     private async Task PlaySong(Song song)
     {
+        try
+    {
         currentSong = song;
-        
-        if (audioElement.Context != null)
-        {
-            // Use FileUrl directly for external songs, or get stream URL for local songs
-            string audioUrl;
-            if (song.Genre == "External" && !string.IsNullOrEmpty(song.FileUrl))
+            isPlaying = true;
+
+            if (!string.IsNullOrEmpty(song.YouTubeId))
             {
-                // External song - use the direct URL
-                audioUrl = song.FileUrl;
+                // Play YouTube video
+                await JSRuntime.InvokeVoidAsync("loadYouTubeAPI");
+                await JSRuntime.InvokeVoidAsync("createYouTubePlayer", song.YouTubeId);
             }
-            else
+            else if (!string.IsNullOrEmpty(song.FilePath))
             {
-                // Local song - use the service to get stream URL
-                audioUrl = MusicService.GetSongStreamUrl(song.Id);
+                // Play local file
+                await JSRuntime.InvokeVoidAsync("setAudioSrc", song.FilePath);
+                await JSRuntime.InvokeVoidAsync("playAudio");
             }
             
-            await JSRuntime.InvokeVoidAsync("setAudioSource", audioElement, audioUrl);
-        }
-        
-        await Play();
         StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error playing song: {ex.Message}");
+        }
     }
 
     private async Task TogglePlayPause()
     {
         if (currentSong == null) return;
 
-        if (currentSong.Genre == "External" && currentSong.FileUrl.Contains("youtube.com"))
+        try
         {
-            // Handle YouTube video play/pause
             if (isPlaying)
             {
+                if (!string.IsNullOrEmpty(currentSong.YouTubeId))
+            {
                 await JSRuntime.InvokeVoidAsync("pauseYouTubeVideo");
-                isPlaying = false;
             }
             else
             {
-                await JSRuntime.InvokeVoidAsync("playYouTubeVideo");
-                isPlaying = true;
+                    await JSRuntime.InvokeVoidAsync("pauseAudio");
             }
+                isPlaying = false;
         }
         else
         {
-            // Handle regular audio play/pause
-            if (isPlaying)
+                if (!string.IsNullOrEmpty(currentSong.YouTubeId))
             {
-                await Pause();
+                    await JSRuntime.InvokeVoidAsync("playYouTubeVideo");
             }
             else
             {
-                await Play();
-            }
-        }
-        
-        StateHasChanged();
-    }
-
-    private async Task Play()
-    {
-        if (audioElement.Context != null)
-        {
-            await JSRuntime.InvokeVoidAsync("playAudio", audioElement);
+                    await JSRuntime.InvokeVoidAsync("playAudio");
         }
         isPlaying = true;
-        MusicService.NotifyPlayStateChanged(true);
-        StateHasChanged();
-    }
-
-    private async Task Pause()
-    {
-        if (audioElement.Context != null)
-        {
-            await JSRuntime.InvokeVoidAsync("pauseAudio", audioElement);
-        }
-        isPlaying = false;
-        MusicService.NotifyPlayStateChanged(false);
-        StateHasChanged();
-    }
-
-
-
-
-    private async Task EditSong(Song song)
-    {
-        // For now, we'll skip editing since we removed the prompt
-        // You can implement a modal or inline editing UI later
-        await ShowToast("Song editing feature coming soon!", "info");
-    }
-
-    private async Task DeleteSong(Song song)
-    {
-        try
-        {
-            await MusicService.DeleteSongAsync(song.Id);
-            await LoadSongs();
-            
-            // If we deleted the current song, stop playback
-            if (currentSong?.Id == song.Id)
-            {
-                currentSong = null;
-                isPlaying = false;
             }
             
-            await ShowToast($"Deleted '{song.Title}' successfully!", "success");
+        StateHasChanged();
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Error deleting song: {ex.Message}");
-            await ShowToast("Error deleting song. Please try again.", "error");
+            Console.WriteLine($"Error toggling play/pause: {ex.Message}");
         }
-    }
-
-    private void OnSongsChanged(List<Song> newSongs)
-    {
-        songs = newSongs;
-        StateHasChanged();
-    }
-
-    private void OnCurrentSongChanged(Song? song)
-    {
-        currentSong = song;
-        StateHasChanged();
-    }
-
-    private void OnPlayStateChanged(bool playing)
-    {
-        isPlaying = playing;
-        StateHasChanged();
     }
 
     private void OnSongEnded()
@@ -1387,7 +295,6 @@ else
         isPlaying = false;
         StateHasChanged();
     }
-
 
     private void OnPlay()
     {
@@ -1399,300 +306,5 @@ else
     {
         isPlaying = false;
         StateHasChanged();
-    }
-
-
-
-    private async Task SearchExternalMusic()
-    {
-        if (string.IsNullOrWhiteSpace(externalSearchQuery))
-            return;
-
-        isSearchingExternal = true;
-        externalSearchResults.Clear();
-        StateHasChanged();
-
-        try
-        {
-            // Always use YouTube API integration
-            await SearchYouTubeMusic(externalSearchQuery);
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error searching external music: {ex.Message}");
-            await ShowToast("Error searching for music. Please try again.", "error");
-        }
-        finally
-        {
-            isSearchingExternal = false;
-            StateHasChanged();
-        }
-    }
-
-    private async Task SearchYouTubeMusic(string query)
-    {
-        try
-        {
-            // Get API key from JavaScript configuration
-            var apiKey = await JSRuntime.InvokeAsync<string>("getYouTubeApiKey");
-            
-            if (string.IsNullOrEmpty(apiKey) || apiKey == "YOUR_YOUTUBE_API_KEY_HERE")
-            {
-                Console.WriteLine("YouTube API key not configured, using mock data");
-                externalSearchResults = GenerateMockSearchResults(query, "YouTube");
-                return;
-            }
-
-            // YouTube Data API v3 endpoint
-            var searchQuery = Uri.EscapeDataString(query + " music");
-            var url = $"https://www.googleapis.com/youtube/v3/search?part=snippet&q={searchQuery}&type=video&videoCategoryId=10&maxResults=5&key={apiKey}";
-
-            using var httpClient = new HttpClient();
-            var response = await httpClient.GetStringAsync(url);
-            
-            // Parse JSON response
-            var jsonDoc = System.Text.Json.JsonDocument.Parse(response);
-            var items = jsonDoc.RootElement.GetProperty("items");
-
-            externalSearchResults.Clear();
-            
-            foreach (var item in items.EnumerateArray())
-            {
-                var snippet = item.GetProperty("snippet");
-                var videoId = item.GetProperty("id").GetProperty("videoId").GetString();
-                
-                externalSearchResults.Add(new ExternalSongResult
-                {
-                    Title = snippet.GetProperty("title").GetString() ?? "Unknown Title",
-                    Artist = snippet.GetProperty("channelTitle").GetString() ?? "Unknown Artist",
-                    Duration = "Unknown", // YouTube API doesn't provide duration in search results
-                    Source = "YouTube",
-                    StreamUrl = $"https://www.youtube.com/watch?v={videoId}",
-                    VideoId = videoId
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"YouTube API Error: {ex.Message}");
-            // Fallback to mock data if API fails
-            externalSearchResults = GenerateMockSearchResults(query, "YouTube");
-        }
-    }
-
-    private List<ExternalSongResult> GenerateMockSearchResults(string query, string source)
-    {
-        // Generate realistic music search results based on the query
-        var mockResults = new List<ExternalSongResult>();
-        
-        // Different music styles based on the search query
-        var musicStyles = new[]
-        {
-            "Lo-Fi Hip Hop", "Ambient", "Classical", "Jazz", "Electronic", 
-            "Acoustic", "Instrumental", "Chill", "Study Music", "Focus"
-        };
-        
-        var artists = new[]
-        {
-            "Chill Beats", "Study Vibes", "Focus Music", "Ambient Sounds", "Concentration Co",
-            "Lo-Fi Studio", "Peaceful Tunes", "Mindful Music", "Zen Sounds", "Calm Waves"
-        };
-        
-        var durations = new[] { "2:30", "3:15", "4:20", "3:45", "5:10", "2:55", "4:05", "3:30" };
-        
-        // Sample audio URLs that are publicly available and work for demo purposes
-        // In a real implementation, these would be actual streaming URLs from music services
-        var sampleAudioUrls = new[]
-        {
-            "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav",
-            "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav",
-            "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav",
-            "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav",
-            "https://www.soundjay.com/misc/sounds/bell-ringing-05.wav"
-        };
-        
-        // Generate 5 different results based on the search query
-        for (int i = 0; i < 5; i++)
-        {
-            var style = musicStyles[i % musicStyles.Length];
-            var artist = artists[i % artists.Length];
-            var duration = durations[i % durations.Length];
-            
-            // Create a more realistic title based on the search query
-            string title;
-            if (query.ToLower().Contains("focus") || query.ToLower().Contains("study"))
-            {
-                title = $"{query} - {style} Mix";
-            }
-            else if (query.ToLower().Contains("relax") || query.ToLower().Contains("calm"))
-            {
-                title = $"{query} - Peaceful {style}";
-            }
-            else if (query.ToLower().Contains("work") || query.ToLower().Contains("productivity"))
-            {
-                title = $"{query} - Productivity {style}";
-            }
-            else
-            {
-                title = $"{query} - {style} Version";
-            }
-            
-            // Use sample audio for demo - in real implementation, this would be actual streaming URLs
-            var streamUrl = sampleAudioUrls[i % sampleAudioUrls.Length];
-            
-            mockResults.Add(new ExternalSongResult
-            {
-                Title = title,
-                Artist = artist,
-                Duration = duration,
-                Source = source,
-                StreamUrl = streamUrl
-            });
-        }
-
-        return mockResults;
-    }
-
-    private async Task PlayExternalSong(ExternalSongResult song)
-    {
-        try
-        {
-            if (song.Source == "YouTube" && !string.IsNullOrEmpty(song.VideoId))
-            {
-                // Play YouTube video
-                await PlayYouTubeVideo(song.VideoId, song.Title, song.Artist);
-            }
-            else
-            {
-                // Create a temporary song object for other sources
-                var tempSong = new Song
-                {
-                    Id = -1, // Use -1 for external songs to distinguish from local songs
-                    Title = song.Title,
-                    Artist = song.Artist,
-                    Duration = TimeSpan.Parse($"00:{song.Duration}"),
-                    Genre = "External",
-                    FileUrl = song.StreamUrl,
-                    FileName = $"{song.Title}.mp3",
-                    FileSizeBytes = 0,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-                };
-
-                // Add to songs list if not already there
-                if (!songs.Any(s => s.Title == tempSong.Title && s.Artist == tempSong.Artist))
-                {
-                    songs.Add(tempSong);
-                }
-
-                // Play the external song
-                await PlaySong(tempSong);
-            }
-            
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error playing external song: {ex.Message}");
-            await ShowToast("Error playing song. Please try again.", "error");
-        }
-    }
-
-    private async Task PlayYouTubeVideo(string videoId, string title, string artist)
-    {
-        try
-        {
-            // Load YouTube IFrame API if not already loaded
-            await JSRuntime.InvokeVoidAsync("loadYouTubeAPI");
-            
-            // Create YouTube player
-            await JSRuntime.InvokeVoidAsync("createYouTubePlayer", videoId);
-            
-            // Update current song info
-            currentSong = new Song
-            {
-                Id = -1,
-                Title = title,
-                Artist = artist,
-                Duration = TimeSpan.Zero, // YouTube duration is handled by the player
-                Genre = "External",
-                FileUrl = $"https://www.youtube.com/watch?v={videoId}",
-                FileName = $"{title}.mp4",
-                FileSizeBytes = 0,
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
-            };
-            
-            isPlaying = true;
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error playing YouTube video: {ex.Message}");
-            await ShowToast("Error playing YouTube video. Please try again.", "error");
-        }
-    }
-
-    private async Task AddToLibrary(ExternalSongResult song)
-    {
-        try
-        {
-            // Create a song object and add it to the library
-            var newSong = new Song
-            {
-                Id = -1, // Use -1 for external songs
-                Title = song.Title,
-                Artist = song.Artist,
-                Duration = TimeSpan.Parse($"00:{song.Duration}"),
-                Genre = "External",
-                FileUrl = song.StreamUrl,
-                FileName = $"{song.Title}.mp3",
-                FileSizeBytes = 0,
-                CreatedAt = DateTime.UtcNow,
-                UpdatedAt = DateTime.UtcNow
-            };
-
-            // Add to songs list if not already there
-            if (!songs.Any(s => s.Title == newSong.Title && s.Artist == newSong.Artist))
-            {
-                songs.Add(newSong);
-                await ShowToast($"Added '{song.Title}' to your library!", "success");
-                StateHasChanged();
-            }
-            else
-            {
-                await ShowToast($"'{song.Title}' is already in your library!", "info");
-            }
-            
-            Console.WriteLine($"Added to library: {song.Title} by {song.Artist}");
-        }
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error adding song to library: {ex.Message}");
-            await ShowToast("Error adding song to library. Please try again.", "error");
-        }
-    }
-
-    private async Task ShowToast(string message, string type = "success")
-    {
-        toastMessage = message;
-        toastType = type;
-        showToast = true;
-        StateHasChanged();
-        
-        // Auto-hide after 3 seconds
-        await Task.Delay(3000);
-        showToast = false;
-        StateHasChanged();
-    }
-
-    public class ExternalSongResult
-    {
-        public string Title { get; set; } = "";
-        public string Artist { get; set; } = "";
-        public string Duration { get; set; } = "";
-        public string Source { get; set; } = "";
-        public string StreamUrl { get; set; } = "";
-        public string VideoId { get; set; } = "";
     }
 }
